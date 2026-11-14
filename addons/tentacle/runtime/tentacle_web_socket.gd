@@ -12,15 +12,14 @@ var _client: TclSocketClient = TclSocketClient.new()
 
 
 func _init() -> void:
-	_client.socket_opened.connect(func() -> void: opened.emit())
-	_client.socket_closed.connect(func(code: int, reason: String) -> void:
-		closed.emit(code, reason)
-	)
+	# Methods rather than lambdas: a lambda written here holds this object, and the
+	# client it is connected to is this object's own, so the two held each other and
+	# neither was ever freed.
+	_client.socket_opened.connect(_on_socket_opened)
+	_client.socket_closed.connect(_on_socket_closed)
 	# One inbound signal carrying the wire type, so a message type added upstream
 	# cannot arrive on a signal nothing subscribed to. The core routes on the type.
-	_client.message_received.connect(func(type: String, data: Dictionary) -> void:
-		message.emit(type, data)
-	)
+	_client.message_received.connect(_on_message_received)
 
 
 func open_url(url: String) -> Error:
@@ -41,3 +40,15 @@ func is_socket_open() -> bool:
 
 func send_envelope(type: String, data: Dictionary) -> Error:
 	return _client.send_message(type, data)
+
+
+func _on_socket_opened() -> void:
+	opened.emit()
+
+
+func _on_socket_closed(code: int, reason: String) -> void:
+	closed.emit(code, reason)
+
+
+func _on_message_received(type: String, data: Dictionary) -> void:
+	message.emit(type, data)

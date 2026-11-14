@@ -7,20 +7,33 @@ extends TclRealtimeEvent
 
 ## Realtime stream event.
 ## Chat messages flow through this kind as well: they appear with
-## `payload.$type === "channel.chat.message"` (Twitch) or `"chat.message.sent"`
-## (Kick) and the chat-specific `$`-prefixed fields baked onto the payload.
-##
-## Generated from the tentacle-web type [code]RealtimeEvent_StreamEvent[/code].
+## [code]payload.$type === "channel.chat.message"[/code] (Twitch) or [code]"chat.message.sent"[/code]
+## (Kick) and the chat-specific [code]$[/code]-prefixed fields baked onto the payload.
 
 
 ## JSON key [code]payload[/code].
 var payload: TclStreamEventBase = null
 
+## The viewer the event is about, already resolved, so a client needs no
+## lookup of its own. Absent when the event names no viewer (a channel update)
+## or the lookup found none.
+##
 ## JSON key [code]viewer[/code]. Optional on the wire.
 var viewer: TclViewerData = null
 
+## The custom events this stream event fired, if any, whether or not they
+## suppress it. Absent when it fired none.
+##
 ## JSON key [code]triggeredCustomEventNames[/code]. Optional on the wire. Either [code]null[/code] or a array; GDScript has no nullable form for that type.
 var triggered_custom_event_names: Variant = null
+
+## True when one of the custom events this stream event fired is set to
+## suppress it. Tentacle decides this once for every client, so a client
+## applies the same suppression instead of re-running the trigger rules.
+## Absent when the event is not suppressed.
+##
+## JSON key [code]suppressed[/code]. Optional on the wire. Either [code]null[/code] or a boolean; GDScript has no nullable form for that type.
+var suppressed: Variant = null
 
 
 ## Parses [TclRealtimeEvent_StreamEvent] from an already-parsed JSON value.
@@ -37,6 +50,8 @@ static func parse(json: Variant) -> TclRealtimeEvent_StreamEvent:
 	out.viewer = TclViewerData.parse(TclJson.read_value(object, "viewer"))
 	if TclJson.has_value(object, "triggeredCustomEventNames"):
 		out.triggered_custom_event_names = object["triggeredCustomEventNames"]
+	if TclJson.has_value(object, "suppressed"):
+		out.suppressed = TclJson.as_bool(object["suppressed"])
 	return out
 
 
@@ -60,4 +75,6 @@ func to_dictionary() -> Dictionary:
 		out["viewer"] = TclJson.class_to_dictionary(viewer)
 	if triggered_custom_event_names != null:
 		out["triggeredCustomEventNames"] = triggered_custom_event_names
+	if suppressed != null:
+		out["suppressed"] = suppressed
 	return out

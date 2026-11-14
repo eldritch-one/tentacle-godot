@@ -6,14 +6,12 @@ class_name TclCustomEventTriggerCondition_Enum
 extends RefCounted
 
 ## Enum trigger condition.
-##
-## Generated from the tentacle-web type [code]CustomEventTriggerCondition_Enum[/code].
 
 
 ## JSON key [code]property[/code]. Optional on the wire. Either [code]null[/code] or a string; GDScript has no nullable form for that type.
 var property: Variant = null
 
-## JSON key [code]op[/code]. Optional on the wire. Either [code]null[/code] or a string; GDScript has no nullable form for that type.
+## JSON key [code]op[/code]. Optional on the wire. Either [code]null[/code] or a [enum TclCustomEventTriggerOp_Enum.Value]; GDScript has no nullable form for that type.
 var op: Variant = null
 
 ## JSON key [code]value[/code]. Optional on the wire. Either [code]null[/code] or a string; GDScript has no nullable form for that type.
@@ -33,7 +31,7 @@ static func parse(json: Variant) -> TclCustomEventTriggerCondition_Enum:
 	if TclJson.has_value(object, "property"):
 		out.property = TclJson.as_string(object["property"])
 	if TclJson.has_value(object, "op"):
-		out.op = TclJson.as_string(object["op"])
+		out.op = TclCustomEventTriggerOp_Enum.from_wire(TclJson.as_string(object["op"]))
 	if TclJson.has_value(object, "value"):
 		out.value = TclJson.as_string(object["value"])
 	return out
@@ -53,7 +51,7 @@ func to_dictionary() -> Dictionary:
 	if property != null:
 		out["property"] = property
 	if op != null:
-		out["op"] = op
+		out["op"] = (null if op == null else TclCustomEventTriggerOp_Enum.to_wire(op))
 	if value != null:
 		out["value"] = value
 	return out

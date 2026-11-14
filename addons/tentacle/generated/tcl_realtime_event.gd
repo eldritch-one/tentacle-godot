@@ -5,9 +5,7 @@
 class_name TclRealtimeEvent
 extends RefCounted
 
-## Union of all realtime events the tentacle-web package exposes to consumers.
-##
-## Generated from the tentacle-web type [code]RealtimeEvent[/code].
+## Every kind of realtime event Tentacle hands a client.
 
 
 
@@ -39,6 +37,10 @@ static func parse(json: Variant) -> TclRealtimeEvent:
 			return TclRealtimeEvent_BotCommands.parse(json)
 		"CustomEventDefinitions":
 			return TclRealtimeEvent_CustomEventDefinitions.parse(json)
+		"TimerFired":
+			return TclRealtimeEvent_TimerFired.parse(json)
+		"TimerDefinitions":
+			return TclRealtimeEvent_TimerDefinitions.parse(json)
 
 	var out := TclRealtimeEvent.new()
 	return out

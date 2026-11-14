@@ -2,7 +2,8 @@ class_name TclChatMessageUtils
 extends RefCounted
 
 ## Counting emojis and emotes on a chat message, turning an emoji into its code points,
-## and naming its image file in the open emoji image sets.
+## naming its image file in the open emoji image sets, and reading the roles a Twitch chat
+## message's badges stand for.
 ##
 ## Lookups run against the cross-platform [TclStreamEvent_Anywhere_ChatMessage], match
 ## on the name a message keys each emoji or emote by, and ignore case unless asked
@@ -106,6 +107,36 @@ static func has_emojis(chat_message: TclStreamEvent_Anywhere_ChatMessage) -> boo
 ## True when the message carries at least one emote.
 static func has_emotes(chat_message: TclStreamEvent_Anywhere_ChatMessage) -> bool:
 	return chat_message != null and not chat_message.emotes.is_empty()
+
+
+## Whether a Twitch chat message wears a badge of this set, such as [code]bits[/code].
+## Ignores case unless asked not to. False for a null message.
+static func has_badge_twitch(
+	chat_message: TclStreamEvent_Twitch_ChatMessage,
+	set_id: String,
+	case_sensitive: bool = false,
+) -> bool:
+	return chat_message != null and TentacleBadges.any_twitch(chat_message.badges, [set_id], case_sensitive)
+
+
+## Whether a Twitch chat message is the broadcaster's.
+static func is_broadcaster_twitch(chat_message: TclStreamEvent_Twitch_ChatMessage) -> bool:
+	return chat_message != null and TentacleBadges.any_twitch(chat_message.badges, TentacleBadges.TWITCH_BROADCASTER)
+
+
+## Whether a Twitch chat message is a moderator's, Lead Moderators included.
+static func is_moderator_twitch(chat_message: TclStreamEvent_Twitch_ChatMessage) -> bool:
+	return chat_message != null and TentacleBadges.any_twitch(chat_message.badges, TentacleBadges.TWITCH_MODERATOR)
+
+
+## Whether a Twitch chat message is a VIP's.
+static func is_vip_twitch(chat_message: TclStreamEvent_Twitch_ChatMessage) -> bool:
+	return chat_message != null and TentacleBadges.any_twitch(chat_message.badges, TentacleBadges.TWITCH_VIP)
+
+
+## Whether a Twitch chat message wears the subscriber or founder badge.
+static func is_subscriber_twitch(chat_message: TclStreamEvent_Twitch_ChatMessage) -> bool:
+	return chat_message != null and TentacleBadges.any_twitch(chat_message.badges, TentacleBadges.TWITCH_SUBSCRIBER)
 
 
 ## The Unicode code points of an emoji, formatted [code]"U+1F600"[/code]: uppercase

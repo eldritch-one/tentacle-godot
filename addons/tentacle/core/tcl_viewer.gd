@@ -103,11 +103,135 @@ var kick: TclViewerKick:
 	get:
 		return data.kick if data != null else null
 
+## The viewer's standing in the streamer's Twitch channel, as Tentacle last learned it from
+## Twitch: roles, subscription, follow, ban, and bits. Null when they have no Twitch profile,
+## or the Tentacle that sent them predates it.
+var standing_twitch: TclTwitchViewerStanding:
+	get:
+		return twitch.standing if twitch != null else null
+
+## The badges the viewer last wore in the streamer's Twitch chat. Twitch has no way to ask
+## for someone's badges, so these are only as current as their last chat message; for their
+## roles, use [member is_moderator_twitch] and its siblings, which ask Twitch. Empty when
+## they have none, have no Twitch profile, or have not chatted yet.
+var badges_twitch: Array[TclTwitchChatBadge]:
+	get:
+		return TentacleBadges.twitch_badges_of(twitch.badges if twitch != null else null)
+
+## Whether the viewer is the streamer, on Twitch.
+var is_broadcaster_twitch: bool:
+	get:
+		var standing := standing_twitch
+		if standing != null:
+			return standing.is_broadcaster
+		return TentacleBadges.any_twitch(badges_twitch, TentacleBadges.TWITCH_BROADCASTER)
+
+## Whether the viewer moderates the streamer's Twitch channel, Lead Moderators included.
+## Tentacle asks Twitch rather than waiting for them to chat. The broadcaster is not a
+## moderator; ask [member is_broadcaster_twitch] as well.
+var is_moderator_twitch: bool:
+	get:
+		var standing := standing_twitch
+		if standing != null:
+			return standing.is_moderator
+		return TentacleBadges.any_twitch(badges_twitch, TentacleBadges.TWITCH_MODERATOR)
+
+## Whether the viewer is a VIP in the streamer's Twitch channel. Tentacle asks Twitch rather
+## than waiting for them to chat.
+var is_vip_twitch: bool:
+	get:
+		var standing := standing_twitch
+		if standing != null:
+			return standing.is_vip
+		return TentacleBadges.any_twitch(badges_twitch, TentacleBadges.TWITCH_VIP)
+
+## Whether the viewer subscribes to the streamer on Twitch. Tentacle asks Twitch rather than
+## waiting for them to chat.
+var is_subscriber_twitch: bool:
+	get:
+		var standing := standing_twitch
+		if standing != null:
+			return standing.is_subscriber
+		return TentacleBadges.any_twitch(badges_twitch, TentacleBadges.TWITCH_SUBSCRIBER)
+
+## Whether the viewer follows the streamer on Twitch, as of Tentacle's last check with
+## Twitch. Twitch says nothing when someone unfollows, so an unfollow shows once Tentacle
+## next looks the viewer up, within a day.
+var is_follower_twitch: bool:
+	get:
+		var standing := standing_twitch
+		return standing != null and standing.is_follower
+
+## Whether the viewer is banned from the streamer's Twitch chat, or in a timeout that has
+## not run out yet.
+var is_banned_twitch: bool:
+	get:
+		var standing := standing_twitch
+		if standing == null or standing.ban == null:
+			return false
+		return TentacleBadges.is_running(standing.ban.expires_at)
+
+## The badges the viewer last wore in the streamer's Kick chat, as of their last chat
+## message. Empty when they have none, have no Kick profile, or have not chatted yet.
+var badges_kick: Array[TclKickBadge]:
+	get:
+		return TentacleBadges.kick_badges_of(kick.badges if kick != null else null)
+
+## Whether the viewer wears Kick's broadcaster badge.
+var is_broadcaster_kick: bool:
+	get:
+		return TentacleBadges.any_kick(badges_kick, TentacleBadges.KICK_BROADCASTER)
+
+## Whether the viewer moderates the streamer's Kick chat. The broadcaster is not a
+## moderator; ask [member is_broadcaster_kick] as well.
+var is_moderator_kick: bool:
+	get:
+		return TentacleBadges.any_kick(badges_kick, TentacleBadges.KICK_MODERATOR)
+
+## Whether the viewer is a VIP in the streamer's Kick chat.
+var is_vip_kick: bool:
+	get:
+		return TentacleBadges.any_kick(badges_kick, TentacleBadges.KICK_VIP)
+
+## Whether the viewer wears Kick's subscriber or founder badge.
+var is_subscriber_kick: bool:
+	get:
+		return TentacleBadges.any_kick(badges_kick, TentacleBadges.KICK_SUBSCRIBER)
+
+## Whether the viewer is the broadcaster on any platform.
+var is_broadcaster: bool:
+	get:
+		return is_broadcaster_twitch or is_broadcaster_kick
+
+## Whether the viewer moderates the streamer's chat on any platform. The broadcaster is
+## not a moderator; ask [member is_broadcaster] as well.
+var is_moderator: bool:
+	get:
+		return is_moderator_twitch or is_moderator_kick
+
+## Whether the viewer is a VIP on any platform.
+var is_vip: bool:
+	get:
+		return is_vip_twitch or is_vip_kick
+
+## Whether the viewer subscribes to the streamer on any platform.
+var is_subscriber: bool:
+	get:
+		return is_subscriber_twitch or is_subscriber_kick
+
 ## The colour used when neither platform supplied one.
 const DEFAULT_COLOR_HEX: String = "#FFFFFF"
 
 ## The registry that resolves a property name to its ids. Injected by the cache.
-var _properties: Tentacle_ViewerProperties = null
+var _properties: Tentacle_ViewerProperties:
+	get:
+		return _properties_ref.get_ref() as Tentacle_ViewerProperties if _properties_ref != null else null
+
+# Held weakly: the client holds the registry, and a viewer that held it too would
+# close a cycle with anything holding the viewer that the registry reaches - such as a
+# game's handler on OnViewerPropertyUpdated that captures the viewer - and keep the
+# whole client alive after shutdown. A viewer kept past its client resolves nothing.
+var _properties_ref: WeakRef = null
 
 ## Entries keyed "collectionId/definitionId".
 var _entries: Dictionary[String, TentacleViewerPropertyEntry] = {}
@@ -115,7 +239,19 @@ var _entries: Dictionary[String, TentacleViewerPropertyEntry] = {}
 
 ## Points this viewer at the registry it resolves names through.
 func bind_registry(properties: Tentacle_ViewerProperties) -> void:
-	_properties = properties
+	_properties_ref = weakref(properties) if properties != null else null
+
+
+## Whether the viewer last wore a Twitch badge of this set, such as [code]bits[/code] or
+## [code]hype-train[/code]. Ignores case unless asked not to.
+func has_badge_twitch(set_id: String, case_sensitive: bool = false) -> bool:
+	return TentacleBadges.any_twitch(badges_twitch, [set_id], case_sensitive)
+
+
+## Whether the viewer last wore a Kick badge of this type, such as [code]og[/code] or
+## [code]sub_gifter[/code]. Ignores case unless asked not to.
+func has_badge_kick(type: String, case_sensitive: bool = false) -> bool:
+	return TentacleBadges.any_kick(badges_kick, [type], case_sensitive)
 
 
 ## Replaces the payload backing this viewer, folding in its property values.

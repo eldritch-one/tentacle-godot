@@ -6,19 +6,17 @@ class_name TclStreamSendChatMessageInput
 extends RefCounted
 
 ## Input for sending a chat message to the connected stream chats.
-## Omitting `platform` sends to every connected platform. `isBot` (default
+## Omitting [code]platform[/code] sends to every connected platform. [code]isBot[/code] (default
 ## false) sends as the bot identity where the platform supports one (Kick);
-## on Twitch the message is sent from the broadcaster account. `viewerId`
-## targets a viewer by mentioning them (`@name message`) using their
+## on Twitch the message is sent from the broadcaster account. [code]viewerId[/code]
+## targets a viewer by mentioning them ([code]@name message[/code]) using their
 ## per-platform name.
-##
-## Generated from the tentacle-web type [code]StreamSendChatMessageInput[/code].
 
 
 ## JSON key [code]message[/code].
 var message: String = ""
 
-## JSON key [code]platform[/code]. Optional on the wire. Either [code]null[/code] or a string; GDScript has no nullable form for that type.
+## JSON key [code]platform[/code]. Optional on the wire. Either [code]null[/code] or a [enum TclStreamPlatform.Value]; GDScript has no nullable form for that type.
 var platform: Variant = null
 
 ## JSON key [code]isBot[/code]. Optional on the wire. Either [code]null[/code] or a boolean; GDScript has no nullable form for that type.
@@ -40,7 +38,7 @@ static func parse(json: Variant) -> TclStreamSendChatMessageInput:
 	var out := TclStreamSendChatMessageInput.new()
 	out.message = TclJson.as_string(TclJson.read_value(object, "message"))
 	if TclJson.has_value(object, "platform"):
-		out.platform = TclJson.as_string(object["platform"])
+		out.platform = TclStreamPlatform.from_wire(TclJson.as_string(object["platform"]))
 	if TclJson.has_value(object, "isBot"):
 		out.is_bot = TclJson.as_bool(object["isBot"])
 	if TclJson.has_value(object, "viewerId"):
@@ -61,7 +59,7 @@ func to_dictionary() -> Dictionary:
 	var out: Dictionary = {}
 	out["message"] = message
 	if platform != null:
-		out["platform"] = platform
+		out["platform"] = (null if platform == null else TclStreamPlatform.to_wire(platform))
 	if is_bot != null:
 		out["isBot"] = is_bot
 	if viewer_id != null:

@@ -6,14 +6,14 @@ class_name TclBotCommandAction_Announce
 extends TclBotCommandAction
 
 ## Posts an announcement in chat.
-##
-## Generated from the tentacle-web type [code]BotCommandAction_Announce[/code].
 
 
 ## JSON key [code]message[/code].
 var message: String = ""
 
-## JSON key [code]color[/code]. Optional on the wire. Either [code]null[/code] or a string; GDScript has no nullable form for that type.
+## The highlight colour; the platform's default when absent.
+##
+## JSON key [code]color[/code]. Optional on the wire. Either [code]null[/code] or a [enum TclBotAnnouncementColor.Value]; GDScript has no nullable form for that type.
 var color: Variant = null
 
 
@@ -29,7 +29,7 @@ static func parse(json: Variant) -> TclBotCommandAction_Announce:
 	var out := TclBotCommandAction_Announce.new()
 	out.message = TclJson.as_string(TclJson.read_value(object, "message"))
 	if TclJson.has_value(object, "color"):
-		out.color = TclJson.as_string(object["color"])
+		out.color = TclBotAnnouncementColor.from_wire(TclJson.as_string(object["color"]))
 	return out
 
 
@@ -50,5 +50,5 @@ func to_dictionary() -> Dictionary:
 	out["type"] = "announce"
 	out["message"] = message
 	if color != null:
-		out["color"] = color
+		out["color"] = (null if color == null else TclBotAnnouncementColor.to_wire(color))
 	return out

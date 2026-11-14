@@ -6,10 +6,8 @@ class_name TclStreamEvent_Twitch_CharityCampaignStart
 extends TclStreamEvent_Twitch_Base
 
 ## Twitch charity campaign start event.
-## Note: charity events carry `broadcaster_id` / `broadcaster_login` /
-## `broadcaster_name` (no `_user_` infix), unlike every other channel event.
-##
-## Generated from the tentacle-web type [code]StreamEventJson_Twitch_CharityCampaignStart[/code].
+## Note: charity events carry [code]broadcaster_id[/code] / [code]broadcaster_login[/code] /
+## [code]broadcaster_name[/code] (no [code]_user_[/code] infix), unlike every other channel event.
 
 
 ## JSON key [code]broadcaster_id[/code].

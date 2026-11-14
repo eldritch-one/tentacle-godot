@@ -6,8 +6,6 @@ class_name TclMsg_ClientToServer
 extends RefCounted
 
 ## Message from game client to Tentacle server.
-##
-## Generated from the tentacle-web type [code]TentacleMsg_ClientToServer[/code].
 
 
 
@@ -37,6 +35,20 @@ static func parse(json: Variant) -> TclMsg_ClientToServer:
 			return TclMsg_ClientToServer_ObsCall.parse(json)
 		"Stream_SendChatMessage":
 			return TclMsg_ClientToServer_StreamSendChatMessage.parse(json)
+		"Twitch_SendChatMessage":
+			return TclMsg_ClientToServer_TwitchSendChatMessage.parse(json)
+		"Kick_PostChatMessage":
+			return TclMsg_ClientToServer_KickPostChatMessage.parse(json)
+		"Connections_Connect":
+			return TclMsg_ClientToServer_ConnectionsConnect.parse(json)
+		"Connections_CancelConnect":
+			return TclMsg_ClientToServer_ConnectionsCancelConnect.parse(json)
+		"Connections_DeclinePermissions":
+			return TclMsg_ClientToServer_ConnectionsDeclinePermissions.parse(json)
+		"Connections_Disconnect":
+			return TclMsg_ClientToServer_ConnectionsDisconnect.parse(json)
+		"Rpc_Request":
+			return TclMsg_ClientToServer_RpcRequest.parse(json)
 
 	var out := TclMsg_ClientToServer.new()
 	return out

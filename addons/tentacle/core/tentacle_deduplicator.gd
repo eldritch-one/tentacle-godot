@@ -1,11 +1,12 @@
 class_name TentacleDeduplicator
 extends RefCounted
 
-## Remembers recent event ids so a replayed event is delivered once.
+## Remembers recent event ids so an event that arrives twice is delivered once.
 ##
-## A reconnect replays events, and a handler that spawns an actor or credits a
-## viewer must not run twice for one event. The window is bounded because a long
-## stream would otherwise accumulate ids for the life of the process.
+## Tentacle sends stream events live and re-sends none after a reconnect, so this is
+## a safeguard: a handler that spawns an actor or credits a viewer must not run twice
+## for one event, however it came to arrive twice. The window is bounded because a
+## long stream would otherwise accumulate ids for the life of the process.
 ##
 ## Stream events are de-duplicated; **custom events deliberately are not**, because
 ## a custom event is a command to act and the streamer firing the same one twice

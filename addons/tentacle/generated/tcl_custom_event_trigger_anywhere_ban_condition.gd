@@ -5,13 +5,13 @@
 class_name TclCustomEventTrigger_Anywhere_Ban_Condition
 extends RefCounted
 
-## Generated from the tentacle-web type [code]TclCustomEventTrigger_Anywhere_Ban_Condition[/code].
+## An object nested in a field of another type.
 
 
 ## JSON key [code]property[/code]. Optional on the wire. Either [code]null[/code] or a string; GDScript has no nullable form for that type.
 var property: Variant = null
 
-## JSON key [code]op[/code]. Optional on the wire. Either [code]null[/code] or a string; GDScript has no nullable form for that type.
+## JSON key [code]op[/code]. Optional on the wire. Either [code]null[/code] or a [enum TclCustomEventTriggerOp.Value]; GDScript has no nullable form for that type.
 var op: Variant = null
 
 ## JSON key [code]value[/code]. Optional on the wire. Either [code]null[/code] or a unknown; GDScript has no nullable form for that type.
@@ -31,7 +31,7 @@ static func parse(json: Variant) -> TclCustomEventTrigger_Anywhere_Ban_Condition
 	if TclJson.has_value(object, "property"):
 		out.property = TclJson.as_string(object["property"])
 	if TclJson.has_value(object, "op"):
-		out.op = TclJson.as_string(object["op"])
+		out.op = TclCustomEventTriggerOp.from_wire(TclJson.as_string(object["op"]))
 	if TclJson.has_value(object, "value"):
 		out.value = object["value"]
 	return out
@@ -51,7 +51,7 @@ func to_dictionary() -> Dictionary:
 	if property != null:
 		out["property"] = property
 	if op != null:
-		out["op"] = op
+		out["op"] = (null if op == null else TclCustomEventTriggerOp.to_wire(op))
 	if value != null:
 		out["value"] = value
 	return out

@@ -7,13 +7,13 @@ extends RefCounted
 
 ## One bot command as the streamer configured it: what triggers it, who may use
 ## it and where, how often, and what it does.
-##
-## Generated from the tentacle-web type [code]BotCommandJson[/code].
 
 
 ## JSON key [code]id[/code].
 var id: String = ""
 
+## The command without its prefix (for example [code]dice[/code] for a [code]!dice[/code] command), or the phrase for a phrase trigger.
+##
 ## JSON key [code]name[/code].
 var name: String = ""
 
@@ -23,9 +23,14 @@ var trigger_type: TclBotCommandTriggerType.Value = TclBotCommandTriggerType.Valu
 ## JSON key [code]enabled[/code].
 var enabled: bool = false
 
+## What the streamer wrote the command is for, or [code]null[/code] when they wrote nothing.
+##
 ## JSON key [code]description[/code]. Either [code]null[/code] or a string; GDScript has no nullable form for that type.
 var description: Variant = null
 
+## What the bot replies with, template variables such as [code]{user}[/code] and
+## [code]{commands}[/code] still in it, or [code]null[/code] for a command that only acts.
+##
 ## JSON key [code]responseTemplate[/code]. Either [code]null[/code] or a string; GDScript has no nullable form for that type.
 var response_template: Variant = null
 
@@ -35,18 +40,30 @@ var actions: Array[TclBotCommandAction] = []
 ## JSON key [code]permission[/code].
 var permission: TclBotCommandPermission.Value = TclBotCommandPermission.Value.BROADCASTER
 
+## The platforms the command answers on.
+##
 ## JSON key [code]platforms[/code].
 var platforms: Array[TclStreamPlatform.Value] = []
 
+## How long one viewer waits before using the command again, in seconds.
+##
 ## JSON key [code]userCooldownSeconds[/code].
 var user_cooldown_seconds: int = 0
 
+## How long everyone waits before the command answers again, in seconds.
+##
 ## JSON key [code]globalCooldownSeconds[/code].
 var global_cooldown_seconds: int = 0
 
+## Meant to ignore a viewer chatting in the channel for the first time. It
+## has no effect yet: Tentacle does not tell first-time chatters apart, so
+## the bot answers them like anyone else.
+##
 ## JSON key [code]ignoreFirstTimeChatters[/code].
 var ignore_first_time_chatters: bool = false
 
+## How old a viewer's account must be to use the command, in days.
+##
 ## JSON key [code]minAccountAgeDays[/code].
 var min_account_age_days: int = 0
 
@@ -75,7 +92,9 @@ static func parse(json: Variant) -> TclBotCommand:
 			out.actions.append(_actions_parsed)
 	out.permission = TclBotCommandPermission.from_wire(TclJson.as_string(TclJson.read_value(object, "permission")))
 	for _platforms_item in TclJson.read_array(object, "platforms"):
-		out.platforms.append(TclStreamPlatform.from_wire(TclJson.as_string(_platforms_item)))
+		var _platforms_wire := TclJson.as_string(_platforms_item)
+		if TclStreamPlatform.is_known(_platforms_wire):
+			out.platforms.append(TclStreamPlatform.from_wire(_platforms_wire))
 	out.user_cooldown_seconds = TclJson.as_int(TclJson.read_value(object, "userCooldownSeconds"))
 	out.global_cooldown_seconds = TclJson.as_int(TclJson.read_value(object, "globalCooldownSeconds"))
 	out.ignore_first_time_chatters = TclJson.as_bool(TclJson.read_value(object, "ignoreFirstTimeChatters"))

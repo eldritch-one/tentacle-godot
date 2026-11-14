@@ -6,10 +6,28 @@ class_name TclViewerTwitch
 extends RefCounted
 
 ## Viewer Twitch profile data (as embedded in ViewerMinimalJson).
+
+
+## The badges the viewer last wore in the streamer's Twitch chat: each chat
+## message replaces them, and Twitch's moderator, VIP, and subscription-end
+## events keep them current between messages. [code]null[/code] until the viewer chats
+## or is given a role. A Shared Chat message from another channel leaves
+## them as they were. Twitch has no way to ask for someone's badges, so a
+## badge that is not a role (bits, a hype train, the months subscribed) is
+## only as current as their last chat message; for roles, read [code]standing[/code].
 ##
-## Generated from the tentacle-web type [code]ViewerTwitchJson[/code].
+## JSON key [code]badges[/code]. Optional on the wire. Either [code]null[/code] or a array; GDScript has no nullable form for that type.
+var badges: Variant = null
 
+## The viewer's standing in the streamer's channel: roles, subscription,
+## follow, ban, and bits, as Tentacle last learned them from Twitch.
+## Missing from viewers sent by a Tentacle older than this field.
+##
+## JSON key [code]standing[/code]. Optional on the wire.
+var standing: TclTwitchViewerStanding = null
 
+## The viewer's Twitch broadcaster type: "partner", "affiliate", or empty for any other channel.
+##
 ## JSON key [code]broadcasterType[/code].
 var broadcaster_type: String = ""
 
@@ -40,6 +58,11 @@ var offline_image_url: String = ""
 ## JSON key [code]profileImageUrl[/code].
 var profile_image_url: String = ""
 
+## The viewer's Twitch-wide user type: "staff", "admin", or "global_mod" for Twitch staff,
+## administrators, and global moderators, and empty for everyone else, so it is empty for
+## almost every viewer. It is not the viewer's role in your channel; for that, read
+## [code]standing[/code].
+##
 ## JSON key [code]type[/code].
 var type: String = ""
 
@@ -60,6 +83,9 @@ static func parse(json: Variant) -> TclViewerTwitch:
 	var object := TclJson.as_dictionary(json)
 
 	var out := TclViewerTwitch.new()
+	if TclJson.has_value(object, "badges"):
+		out.badges = object["badges"]
+	out.standing = TclTwitchViewerStanding.parse(TclJson.read_value(object, "standing"))
 	out.broadcaster_type = TclJson.as_string(TclJson.read_value(object, "broadcasterType"))
 	if TclJson.has_value(object, "color"):
 		out.color = TclJson.as_string(object["color"])
@@ -88,6 +114,10 @@ static func parse_json(text: String) -> TclViewerTwitch:
 ## so an outbound payload cannot drift from the type surface.
 func to_dictionary() -> Dictionary:
 	var out: Dictionary = {}
+	if badges != null:
+		out["badges"] = badges
+	if standing != null:
+		out["standing"] = TclJson.class_to_dictionary(standing)
 	out["broadcasterType"] = broadcaster_type
 	out["color"] = color
 	out["createdAt"] = created_at

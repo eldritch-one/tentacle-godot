@@ -6,8 +6,6 @@ class_name TclStreamEvent_Twitch_UserUpdate
 extends TclStreamEvent_Twitch_Base
 
 ## Twitch user update event.
-##
-## Generated from the tentacle-web type [code]StreamEventJson_Twitch_UserUpdate[/code].
 
 
 ## JSON key [code]user_id[/code].
@@ -19,6 +17,8 @@ var user_login: String = ""
 ## JSON key [code]user_name[/code].
 var user_name: String = ""
 
+## Only present when the token carries the [code]user:read:email[/code] scope.
+##
 ## JSON key [code]email[/code]. Optional on the wire. Either [code]null[/code] or a string; GDScript has no nullable form for that type.
 var email: Variant = null
 

@@ -6,10 +6,12 @@ class_name TclKickBadge
 extends RefCounted
 
 ## Kick badge.
+
+
+## Display label, e.g. "Subscriber". Optional: Kick's realtime (Pusher)
+## transport delivers some badges as just a [code]type[/code] (e.g. moderator) with no
+## [code]text[/code], whereas webhook payloads include it.
 ##
-## Generated from the tentacle-web type [code]KickBadge[/code].
-
-
 ## JSON key [code]text[/code]. Optional on the wire. Either [code]null[/code] or a string; GDScript has no nullable form for that type.
 var text: Variant = null
 

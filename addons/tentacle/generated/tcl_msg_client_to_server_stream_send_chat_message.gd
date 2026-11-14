@@ -5,18 +5,26 @@
 class_name TclMsg_ClientToServer_StreamSendChatMessage
 extends TclMsg_ClientToServer
 
-## Generated from the tentacle-web type [code]TentacleMsg_ClientToServer_StreamSendChatMessage[/code].
+## A message the game sends to Tentacle.
 
 
+## 1-500 characters.
+##
 ## JSON key [code]message[/code].
 var message: String = ""
 
-## JSON key [code]platform[/code]. Optional on the wire. Either [code]null[/code] or a string; GDScript has no nullable form for that type.
+## Omit to send to every connected platform.
+##
+## JSON key [code]platform[/code]. Optional on the wire. Either [code]null[/code] or a [enum TclStreamPlatform.Value]; GDScript has no nullable form for that type.
 var platform: Variant = null
 
+## Send as the bot identity where the platform supports one. Defaults to false.
+##
 ## JSON key [code]isBot[/code]. Optional on the wire. Either [code]null[/code] or a boolean; GDScript has no nullable form for that type.
 var is_bot: Variant = null
 
+## Mention a viewer ([code]@name message[/code]) using their per-platform name.
+##
 ## JSON key [code]viewerId[/code]. Optional on the wire. Either [code]null[/code] or a string; GDScript has no nullable form for that type.
 var viewer_id: Variant = null
 
@@ -34,7 +42,7 @@ static func parse(json: Variant) -> TclMsg_ClientToServer_StreamSendChatMessage:
 	var payload := TclJson.read_object(object, "data")
 	out.message = TclJson.as_string(TclJson.read_value(payload, "message"))
 	if TclJson.has_value(payload, "platform"):
-		out.platform = TclJson.as_string(payload["platform"])
+		out.platform = TclStreamPlatform.from_wire(TclJson.as_string(payload["platform"]))
 	if TclJson.has_value(payload, "isBot"):
 		out.is_bot = TclJson.as_bool(payload["isBot"])
 	if TclJson.has_value(payload, "viewerId"):
@@ -60,7 +68,7 @@ func to_dictionary() -> Dictionary:
 	var _payload: Dictionary = {}
 	_payload["message"] = message
 	if platform != null:
-		_payload["platform"] = platform
+		_payload["platform"] = (null if platform == null else TclStreamPlatform.to_wire(platform))
 	if is_bot != null:
 		_payload["isBot"] = is_bot
 	if viewer_id != null:

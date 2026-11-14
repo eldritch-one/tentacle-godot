@@ -6,14 +6,12 @@ class_name TclCustomEventTrigger_Twitch_Event
 extends TclCustomEventTriggerBase
 
 ## Twitch event trigger.
-##
-## Generated from the tentacle-web type [code]CustomEventTrigger_Twitch_Event[/code].
 
 
 ## JSON key [code]platform[/code]. Optional on the wire. Either [code]null[/code] or a string; GDScript has no nullable form for that type.
 var platform: Variant = null
 
-## JSON key [code]event[/code]. Optional on the wire. Either [code]null[/code] or a string; GDScript has no nullable form for that type.
+## JSON key [code]event[/code]. Optional on the wire. Either [code]null[/code] or a [enum TclStreamEventType_Twitch.Value]; GDScript has no nullable form for that type.
 var event: Variant = null
 
 
@@ -35,7 +33,7 @@ static func parse(json: Variant) -> TclCustomEventTrigger_Twitch_Event:
 	if TclJson.has_value(object, "platform"):
 		out.platform = TclJson.as_string(object["platform"])
 	if TclJson.has_value(object, "event"):
-		out.event = TclJson.as_string(object["event"])
+		out.event = TclStreamEventType_Twitch.from_wire(TclJson.as_string(object["event"]))
 	return out
 
 
@@ -58,5 +56,5 @@ func to_dictionary() -> Dictionary:
 	if platform != null:
 		out["platform"] = platform
 	if event != null:
-		out["event"] = event
+		out["event"] = (null if event == null else TclStreamEventType_Twitch.to_wire(event))
 	return out

@@ -34,20 +34,28 @@ var instance_id: String = ""
 ## The name shown beside the session in Tentacle's Engines list.
 var label: String = ""
 
+## Tentacle's connection password, for a Tentacle whose user set one under
+## Settings > System > Connection Password. Empty sends none, which is all Tentacle
+## asks for until a password is set.
+var password: String = ""
 
-## The handshake payload, with every field trimmed and clamped.
+
+## The handshake payload, with every field but the password trimmed and clamped.
 ##
 ## The server rejects an over-long field outright, and it would do so on every
 ## reconnect, so clamping here turns a permanently failing handshake into a slightly
-## shortened label.
+## shortened label. The password goes out exactly as entered, and only when set.
 func to_hello() -> Dictionary:
-	return {
+	var hello := {
 		"engine": _clamp(engine),
 		"engineVersion": _clamp(engine_version),
 		"pluginVersion": _clamp(plugin_version),
 		"instanceId": _clamp(instance_id),
 		"label": _clamp(label),
 	}
+	if not password.is_empty():
+		hello["password"] = password
+	return hello
 
 
 static func _clamp(value: String) -> String:

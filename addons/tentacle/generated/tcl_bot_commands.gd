@@ -7,19 +7,25 @@ extends RefCounted
 
 ## Every bot command the streamer configured, with the bot-wide settings that
 ## decide whether any of them answer.
+
+
+## Whether the bot answers in chat at all. When false, no command answers.
 ##
-## Generated from the tentacle-web type [code]BotCommandsJson[/code].
-
-
 ## JSON key [code]botEnabled[/code].
 var bot_enabled: bool = false
 
+## What a chat message starts with to be read as a command, such as [code]![/code].
+##
 ## JSON key [code]commandPrefix[/code].
 var command_prefix: String = ""
 
+## The bot-wide cooldown that spaces out every command, in seconds.
+##
 ## JSON key [code]globalCooldownSeconds[/code].
 var global_cooldown_seconds: int = 0
 
+## Every command and phrase, enabled or not, ordered by name.
+##
 ## JSON key [code]commands[/code].
 var commands: Array[TclBotCommand] = []
 

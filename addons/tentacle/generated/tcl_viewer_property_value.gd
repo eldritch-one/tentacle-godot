@@ -6,14 +6,12 @@ class_name TclViewerPropertyValue
 extends RefCounted
 
 ## One effective viewer-property value as carried on a viewer.
-## Deliberately slim: only the effective `value` and whether it is the
-## definition's default (`isDefault`) or an explicit override. Definition
+## Deliberately slim: only the effective [code]value[/code] and whether it is the
+## definition's default ([code]isDefault[/code]) or an explicit override. Definition
 ## metadata (name, type, default, owning collection) is resolved from the
-## registry (`api.viewerProperty.getRegistry`) via the collection id and
+## registry ([code]api.viewerProperty.getRegistry[/code]) via the collection id and
 ## definition id this value is nested under, so it is never duplicated per
 ## viewer.
-##
-## Generated from the tentacle-web type [code]ViewerPropertyValueJson[/code].
 
 
 ## JSON key [code]value[/code]. The wire type is unconstrained.

@@ -45,7 +45,14 @@ const SERVER_MESSAGE_TYPES: Array[String] = [
 	"CustomEvents_Event",
 	"Stream_ChatJoin",
 	"Stream_Event",
+	"Timers_Definitions",
+	"Timers_Fired",
 	"ViewerAction_Action",
+	"Connections_Status",
+	"Connections_Prompt",
+	"Connections_Result",
+	"Connections_PermissionNeeded",
+	"Rpc_Response",
 ]
 
 ## Every client-to-server message type, for the same reason.
@@ -55,6 +62,13 @@ const CLIENT_MESSAGE_TYPES: Array[String] = [
 	"CustomControls_UnregisterControl",
 	"Obs_Call",
 	"Stream_SendChatMessage",
+	"Twitch_SendChatMessage",
+	"Kick_PostChatMessage",
+	"Connections_Connect",
+	"Connections_CancelConnect",
+	"Connections_DeclinePermissions",
+	"Connections_Disconnect",
+	"Rpc_Request",
 ]
 
 
@@ -161,6 +175,41 @@ func send_obs_call(data: Dictionary) -> Error:
 ## Sends [code]Stream_SendChatMessage[/code].
 func send_stream_send_chat_message(data: Dictionary) -> Error:
 	return send_message("Stream_SendChatMessage", data)
+
+
+## Sends [code]Twitch_SendChatMessage[/code].
+func send_twitch_send_chat_message(data: Dictionary) -> Error:
+	return send_message("Twitch_SendChatMessage", data)
+
+
+## Sends [code]Kick_PostChatMessage[/code].
+func send_kick_post_chat_message(data: Dictionary) -> Error:
+	return send_message("Kick_PostChatMessage", data)
+
+
+## Sends [code]Connections_Connect[/code].
+func send_connections_connect(data: Dictionary) -> Error:
+	return send_message("Connections_Connect", data)
+
+
+## Sends [code]Connections_CancelConnect[/code].
+func send_connections_cancel_connect(data: Dictionary) -> Error:
+	return send_message("Connections_CancelConnect", data)
+
+
+## Sends [code]Connections_DeclinePermissions[/code].
+func send_connections_decline_permissions(data: Dictionary) -> Error:
+	return send_message("Connections_DeclinePermissions", data)
+
+
+## Sends [code]Connections_Disconnect[/code].
+func send_connections_disconnect(data: Dictionary) -> Error:
+	return send_message("Connections_Disconnect", data)
+
+
+## Sends [code]Rpc_Request[/code].
+func send_rpc_request(data: Dictionary) -> Error:
+	return send_message("Rpc_Request", data)
 
 
 ## Drains every frame the peer has buffered.

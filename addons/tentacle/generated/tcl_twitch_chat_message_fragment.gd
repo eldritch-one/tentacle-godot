@@ -6,8 +6,6 @@ class_name TclTwitchChatMessageFragment
 extends RefCounted
 
 ## A typed segment of a Twitch chat message body.
-##
-## Generated from the tentacle-web type [code]TwitchChatMessageFragment[/code].
 
 
 ## JSON key [code]type[/code].
@@ -25,6 +23,10 @@ var emote: TclTwitchChatMessageFragment_Emote = null
 ## JSON key [code]mention[/code].
 var mention: TclTwitchChatMessageFragment_Mention = null
 
+## Set on [code]"gif"[/code] fragments. Unlike the other subfields the key is absent
+## (rather than null) on messages that carry no GIF, including every message
+## from before Twitch shipped chat GIFs.
+##
 ## JSON key [code]gif[/code]. Optional on the wire.
 var gif: TclTwitchChatMessageFragment_Gif = null
 

@@ -6,13 +6,11 @@ class_name TclViewerData
 extends TclViewerMinimal
 
 ## Full viewer data (includes properties and isMock flag).
-## `properties` is nested by collection id then by DEFINITION id, and includes
+## [code]properties[/code] is nested by collection id then by DEFINITION id, and includes
 ## the effective value of every definition across the user's collections -
 ## properties with no explicit override carry their default value
-## (`isDefault: true`). Each value is slim (value + isDefault); resolve a
-## definition's name/type/default from `api.viewerProperty.getRegistry`.
-##
-## Generated from the tentacle-web type [code]ViewerJson[/code].
+## ([code]isDefault: true[/code]). Each value is slim (value + isDefault); resolve a
+## definition's name/type/default from [code]api.viewerProperty.getRegistry[/code].
 
 
 ## JSON key [code]isMock[/code]. Optional on the wire. Either [code]null[/code] or a boolean; GDScript has no nullable form for that type.

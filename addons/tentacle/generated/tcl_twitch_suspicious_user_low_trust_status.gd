@@ -4,9 +4,9 @@
 
 class_name TclTwitchSuspiciousUserLowTrustStatus
 
-## Low-trust treatment status of a Twitch suspicious user.
+## Low-trust treatment status of a Twitch suspicious user: [code]none[/code] once Twitch stops treating them as suspicious.
 ##
-## Generated from the tentacle-web type [code]TwitchSuspiciousUserLowTrustStatus[/code]. Values cross the wire as strings; use [method from_wire] and [method to_wire] to convert.
+## Values cross the wire as strings; use [method from_wire] and [method to_wire] to convert.
 
 
 ## The wire values, as an enum.
@@ -17,6 +17,8 @@ enum Value {
 	ACTIVE_MONITORING,
 	## Wire value [code]"restricted"[/code].
 	RESTRICTED,
+	## Wire value [code]"none"[/code].
+	NONE,
 }
 
 
@@ -33,7 +35,25 @@ static func from_wire(wire: String) -> Value:
 			return Value.ACTIVE_MONITORING
 		"restricted":
 			return Value.RESTRICTED
+		"none":
+			return Value.NONE
 	return Value.NO_TREATMENT
+
+
+## Whether [param wire] is one of the wire values this version knows. A newer
+## Tentacle can send one it predates, which an array or a dictionary leaves out
+## rather than reading as [constant Value.NO_TREATMENT].
+static func is_known(wire: String) -> bool:
+	match wire:
+		"no_treatment":
+			return true
+		"active_monitoring":
+			return true
+		"restricted":
+			return true
+		"none":
+			return true
+	return false
 
 
 ## The wire string for an enum member.
@@ -45,4 +65,6 @@ static func to_wire(value: Value) -> String:
 			return "active_monitoring"
 		Value.RESTRICTED:
 			return "restricted"
+		Value.NONE:
+			return "none"
 	return "no_treatment"

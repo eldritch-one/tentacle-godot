@@ -5,15 +5,46 @@ extends RefCounted
 ##
 ## **Fire-and-forget**: the protocol carries no response, so there is nothing to
 ## await and nothing to check. The game holds no OBS credentials either - Tentacle
-## already has the connection, and the game asks it to act.
+## already has the connection, and the game asks it to act. Where OBS is can be set
+## from the game too, with [method set_connection_settings].
 
 # Unreal's UTentacle_Obs and Unity's Tentacle_Obs.
 
 var _session: TentacleSession = null
+var _rpc: TentacleRpc = null
 
 
-func _init(session: TentacleSession = null) -> void:
+func _init(session: TentacleSession = null, rpc: TentacleRpc = null) -> void:
 	_session = session
+	_rpc = rpc
+
+
+## Points this surface at a different RPC transport. The [code]Tentacle[/code] autoload
+## calls this itself, rebinding the surface in place.
+func bind_rpc(rpc: TentacleRpc) -> void:
+	_rpc = rpc
+
+
+# Unreal's SetConnectionSettings and Unity's SetConnectionSettingsAsync.
+## Tells Tentacle where OBS is - the machine it runs on (empty means this one), its
+## websocket port, and its websocket password (empty when it has none) - as the OBS
+## fields in Tentacle's settings do, and Tentacle connects to it there.
+##
+## [param on_complete] is called once with a [enum TclDefinitionResult.Value]: SUCCESS,
+## or FAILED when Tentacle is not running or refused the settings, such as a port
+## outside 1 to 65535 (the reason is logged).
+func set_connection_settings(
+	host: String,
+	port: int = 4455,
+	password: String = "",
+	on_complete: Callable = Callable(),
+) -> void:
+	TentacleDefinitionChange.change(
+		_rpc,
+		"obs.setConnectionSettings",
+		{"host": host, "port": port, "password": password},
+		on_complete,
+	)
 
 
 # Unreal's CallRequest (DisplayName "Call") and Unity's Call. Named call_request because

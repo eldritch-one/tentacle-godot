@@ -8,8 +8,9 @@ extends RefCounted
 ## that is how a game thinks about them: "this viewer's score", not "the property
 ## service's opinion about this viewer".
 ##
-## **Definitions are never created from the addon.** A name the streamer has not
-## defined is an error the caller sees, not a silent new property.
+## **A name nobody has defined is an error the caller sees**, not a silent new
+## property. A game that wants a property of its own creates it, with
+## [method create_property_int] and the rest.
 ##
 ## **The registry self-heals.** Values travel keyed by definition id; names live
 ## only here. A definition the streamer creates while the game is running arrives as
@@ -60,7 +61,14 @@ var _refreshing: bool = false
 var _rpc: TentacleRpc = null
 
 ## The viewer cache, which a reset updates and a leaderboard folds its viewers into.
-var _viewers: Tentacle_Viewers = null
+var _viewers: Tentacle_Viewers:
+	get:
+		return _viewers_ref.get_ref() as Tentacle_Viewers if _viewers_ref != null else null
+
+# Held weakly because the cache, and every viewer in it, holds this registry: two
+# RefCounted objects that hold each other are never freed, so the client's whole
+# surface, its session and transport included, outlived the game that let it go.
+var _viewers_ref: WeakRef = null
 
 
 func _init(rpc: TentacleRpc = null) -> void:
@@ -74,7 +82,7 @@ func bind_rpc(rpc: TentacleRpc) -> void:
 
 ## Points the registry at the viewer cache. Called when the client wires itself up.
 func bind_viewers(viewers: Tentacle_Viewers) -> void:
-	_viewers = viewers
+	_viewers_ref = weakref(viewers) if viewers != null else null
 
 
 # --- Lookups -----------------------------------------------------------------
@@ -280,6 +288,171 @@ func reset_property_values(
 	)
 
 
+# --- Changing the definitions --------------------------------------------------
+
+# Unreal's CreateCollection, RenameCollection, DeleteCollection, CreateProperty_<Type>,
+# SetPropertyDefault_<Type>, RenameProperty, and DeleteProperty, and Unity's *Async
+# counterparts. Each names what it acts on through the registry, under the usual case
+# rule, and sends Tentacle its id; each reloads the registry after a change is made, so
+# the name it introduced resolves by the time on_complete is called.
+
+## Creates a collection.
+##
+## Configuring viewer properties in Tentacle and shipping its export is the easier way to
+## give a game the properties it needs; this is for ones the game decides on as it runs.
+## [param on_complete] is called once with a [enum TclDefinitionResult.Value]: SUCCESS,
+## NAME_TAKEN when another collection has the name, or FAILED (the reason is logged).
+## After a change is made the registry is reloaded first, and so for every change below.
+func create_collection(collection_name: String, on_complete: Callable = Callable()) -> void:
+	_change("viewerProperty.createCollection", {"name": collection_name}, on_complete)
+
+
+## Renames a collection. [param on_complete] is called once with SUCCESS, NOT_FOUND,
+## NAME_TAKEN when another collection has the new name, or FAILED.
+func rename_collection(
+	collection_name: String,
+	new_name: String,
+	on_complete: Callable = Callable(),
+	case_sensitive: bool = false,
+) -> void:
+	var collection := _resolve_collection(collection_name, case_sensitive, on_complete)
+	if collection != null:
+		_change("viewerProperty.renameCollection", {"collectionId": collection.id, "name": new_name}, on_complete)
+
+
+## Deletes a collection, its properties, and every viewer's values for them.
+## [param on_complete] is called once with SUCCESS, NOT_FOUND, or FAILED.
+func delete_collection(
+	collection_name: String,
+	on_complete: Callable = Callable(),
+	case_sensitive: bool = false,
+) -> void:
+	var collection := _resolve_collection(collection_name, case_sensitive, on_complete)
+	if collection != null:
+		_change("viewerProperty.deleteCollection", {"collectionId": collection.id}, on_complete)
+
+
+## Creates a whole-number property in a collection, which every viewer has at
+## [param default_value] until a value of their own is written. [param on_complete] is
+## called once with SUCCESS, NOT_FOUND when there is no such collection, NAME_TAKEN when
+## the collection already has a property by that name, or FAILED.
+func create_property_int(
+	collection_name: String,
+	property_name: String,
+	default_value: int,
+	on_complete: Callable = Callable(),
+	case_sensitive: bool = false,
+) -> void:
+	_create_property(collection_name, property_name, "int", default_value, on_complete, case_sensitive)
+
+
+## Creates a floating-point property in a collection; see [method create_property_int].
+func create_property_float(
+	collection_name: String,
+	property_name: String,
+	default_value: float,
+	on_complete: Callable = Callable(),
+	case_sensitive: bool = false,
+) -> void:
+	_create_property(collection_name, property_name, "float", default_value, on_complete, case_sensitive)
+
+
+## Creates a boolean property in a collection; see [method create_property_int].
+func create_property_bool(
+	collection_name: String,
+	property_name: String,
+	default_value: bool,
+	on_complete: Callable = Callable(),
+	case_sensitive: bool = false,
+) -> void:
+	_create_property(collection_name, property_name, "bool", default_value, on_complete, case_sensitive)
+
+
+## Creates a string property in a collection; see [method create_property_int].
+func create_property_string(
+	collection_name: String,
+	property_name: String,
+	default_value: String,
+	on_complete: Callable = Callable(),
+	case_sensitive: bool = false,
+) -> void:
+	_create_property(collection_name, property_name, "string", default_value, on_complete, case_sensitive)
+
+
+## Changes a whole-number property's default, which every viewer without a value of their
+## own then has. [param on_complete] is called once with SUCCESS, NOT_FOUND, or FAILED,
+## including when the property is not a whole-number one (the log says which type it is).
+func set_property_default_int(
+	collection_name: String,
+	property_name: String,
+	default_value: int,
+	on_complete: Callable = Callable(),
+	case_sensitive: bool = false,
+) -> void:
+	_set_property_default(collection_name, property_name, TclViewerPropertyType.Value.INT, default_value, on_complete, case_sensitive)
+
+
+## Changes a floating-point property's default; see [method set_property_default_int].
+func set_property_default_float(
+	collection_name: String,
+	property_name: String,
+	default_value: float,
+	on_complete: Callable = Callable(),
+	case_sensitive: bool = false,
+) -> void:
+	_set_property_default(collection_name, property_name, TclViewerPropertyType.Value.FLOAT, default_value, on_complete, case_sensitive)
+
+
+## Changes a boolean property's default; see [method set_property_default_int].
+func set_property_default_bool(
+	collection_name: String,
+	property_name: String,
+	default_value: bool,
+	on_complete: Callable = Callable(),
+	case_sensitive: bool = false,
+) -> void:
+	_set_property_default(collection_name, property_name, TclViewerPropertyType.Value.BOOL, default_value, on_complete, case_sensitive)
+
+
+## Changes a string property's default; see [method set_property_default_int].
+func set_property_default_string(
+	collection_name: String,
+	property_name: String,
+	default_value: String,
+	on_complete: Callable = Callable(),
+	case_sensitive: bool = false,
+) -> void:
+	_set_property_default(collection_name, property_name, TclViewerPropertyType.Value.STRING, default_value, on_complete, case_sensitive)
+
+
+## Renames a property, keeping every viewer's value for it. [param on_complete] is called
+## once with SUCCESS, NOT_FOUND, NAME_TAKEN when the collection has another property by
+## the new name, or FAILED.
+func rename_property(
+	collection_name: String,
+	property_name: String,
+	new_name: String,
+	on_complete: Callable = Callable(),
+	case_sensitive: bool = false,
+) -> void:
+	var definition := _resolve_property(collection_name, property_name, case_sensitive, on_complete)
+	if definition != null:
+		_change("viewerProperty.renameDefinition", {"definitionId": definition.id, "name": new_name}, on_complete)
+
+
+## Deletes a property and every viewer's value for it. [param on_complete] is called once
+## with SUCCESS, NOT_FOUND, or FAILED.
+func delete_property(
+	collection_name: String,
+	property_name: String,
+	on_complete: Callable = Callable(),
+	case_sensitive: bool = false,
+) -> void:
+	var definition := _resolve_property(collection_name, property_name, case_sensitive, on_complete)
+	if definition != null:
+		_change("viewerProperty.deleteDefinition", {"definitionId": definition.id}, on_complete)
+
+
 # Unreal's FetchViewersByDefinition(CollectionName, PropertyName, PropertyType,
 # OrderDirection, Take), in that order, and Unity's FetchViewersByDefinitionAsync; the
 # callback comes last, where every other asynchronous call here takes it. Unreal only
@@ -349,7 +522,8 @@ func fetch_viewers_by_definition(
 					TclJson.read_object(TclJson.as_dictionary(parsed), "result"), "data"
 				)
 				for item in TclJson.read_array(data, "viewers"):
-					var viewer: TclViewer = _viewers.upsert_viewer(item) if _viewers != null else null
+					var viewers := _viewers
+					var viewer: TclViewer = viewers.upsert_viewer(item) if viewers != null else null
 					if viewer != null:
 						out.append(viewer)
 			if on_complete.is_valid():
@@ -412,9 +586,10 @@ func _reset_locally(
 	collection: TclViewerPropertyCollection,
 	definition: TclViewerPropertyDefinition,
 ) -> void:
-	if _viewers == null or collection == null or definition == null:
+	var viewers := _viewers
+	if viewers == null or collection == null or definition == null:
 		return
-	for viewer in _viewers.all_viewers:
+	for viewer in viewers.all_viewers:
 		if viewer.reset_to_default(collection.id, definition.id, definition.value):
 			OnViewerPropertyUpdated.emit(collection, viewer, definition)
 
@@ -433,6 +608,102 @@ func _mutate(procedure: String, input: String, on_complete: Callable) -> void:
 				TentacleLog.warn("%s failed: %s" % [procedure, error])
 			if on_complete.is_valid():
 				on_complete.call(success)
+	)
+
+
+## Creates a property of one type in a collection named through the registry.
+func _create_property(
+	collection_name: String,
+	property_name: String,
+	type: String,
+	default_value: Variant,
+	on_complete: Callable,
+	case_sensitive: bool,
+) -> void:
+	var collection := _resolve_collection(collection_name, case_sensitive, on_complete)
+	if collection == null:
+		return
+	_change(
+		"viewerProperty.createDefinition",
+		{"collectionId": collection.id, "name": property_name, "type": type, "defaultValue": default_value},
+		on_complete,
+	)
+
+
+## Changes a property's default, after checking it is of the type the caller wrote it as:
+## Tentacle would store a value of another type as given.
+func _set_property_default(
+	collection_name: String,
+	property_name: String,
+	type: TclViewerPropertyType.Value,
+	default_value: Variant,
+	on_complete: Callable,
+	case_sensitive: bool,
+) -> void:
+	var definition := _resolve_property(collection_name, property_name, case_sensitive, on_complete)
+	if definition == null:
+		return
+	if definition.type != type:
+		TentacleLog.warn(
+			'viewer property "%s/%s" is of type %s, so its default cannot be set as %s; nothing changed'
+			% [collection_name, property_name, TclViewerPropertyType.to_wire(definition.type), TclViewerPropertyType.to_wire(type)]
+		)
+		TentacleDefinitionChange.finish(on_complete, TclDefinitionResult.Value.FAILED)
+		return
+	_change("viewerProperty.updateDefinition", {"definitionId": definition.id, "defaultValue": default_value}, on_complete)
+
+
+## The collection with this name, or null after calling [param on_complete] with why:
+## NOT_FOUND when there is no such collection, FAILED when the registry has not loaded,
+## which says nothing about the name (a load is requested, as a read would).
+func _resolve_collection(collection_name: String, case_sensitive: bool, on_complete: Callable) -> TclViewerPropertyCollection:
+	if not is_initial_load_complete:
+		TentacleLog.warn(
+			'the viewer-property registry has not loaded yet, so the collection "%s" cannot be found; a load has been requested'
+			% collection_name
+		)
+		refresh_registry()
+		TentacleDefinitionChange.finish(on_complete, TclDefinitionResult.Value.FAILED)
+		return null
+	var collection := find_collection_by_name(collection_name, case_sensitive)
+	if collection == null:
+		TentacleDefinitionChange.finish(on_complete, TclDefinitionResult.Value.NOT_FOUND)
+	return collection
+
+
+## The property with this name in this collection, or null after calling
+## [param on_complete] with why, as for a collection.
+func _resolve_property(
+	collection_name: String,
+	property_name: String,
+	case_sensitive: bool,
+	on_complete: Callable,
+) -> TclViewerPropertyDefinition:
+	var collection := _resolve_collection(collection_name, case_sensitive, on_complete)
+	if collection == null:
+		return null
+	for definition in _definitions:
+		if definition.collection_id == collection.id and _names_match(definition.name, property_name, case_sensitive):
+			return definition
+	TentacleDefinitionChange.finish(on_complete, TclDefinitionResult.Value.NOT_FOUND)
+	return null
+
+
+## Makes one change, and reloads the registry once it is made before reporting it. A
+## reload that fails keeps the registry the game had and is logged; the change was still
+## made, so it still reports SUCCESS.
+func _change(procedure: String, input: Dictionary, on_complete: Callable) -> void:
+	TentacleDefinitionChange.change(
+		_rpc,
+		procedure,
+		input,
+		func(result: TclDefinitionResult.Value) -> void:
+			if result != TclDefinitionResult.Value.SUCCESS:
+				TentacleDefinitionChange.finish(on_complete, result)
+				return
+			refresh_registry(func(_loaded: bool) -> void:
+				TentacleDefinitionChange.finish(on_complete, result)
+			)
 	)
 
 

@@ -6,8 +6,6 @@ class_name TclCustomEventDefinition
 extends RefCounted
 
 ## Custom event definition (the full configuration with triggers).
-##
-## Generated from the tentacle-web type [code]CustomEventDefinitionJson[/code].
 
 
 ## JSON key [code]id[/code].
@@ -25,6 +23,13 @@ var triggers: Dictionary[String, Variant] = {}
 ## JSON key [code]conditionsMode[/code].
 var conditions_mode: TclCustomEventConditionsMode.Value = TclCustomEventConditionsMode.Value.ANY
 
+## Whether a stream event that fires this custom event is withheld from your
+## app's stream events, so it arrives only as this custom event. When false,
+## the stream event arrives as usual, followed by this custom event.
+##
+## JSON key [code]suppressStreamEvent[/code].
+var suppress_stream_event: bool = false
+
 ## JSON key [code]createdAt[/code].
 var created_at: String = ""
 
@@ -34,6 +39,12 @@ var updated_at: String = ""
 ## JSON key [code]userId[/code]. Optional on the wire. Either [code]null[/code] or a string; GDScript has no nullable form for that type.
 var user_id: Variant = null
 
+## The chat commands that fire this custom event, without the command prefix
+## ([code]jump[/code] for [code]!jump[/code]), in the order its triggers name them. A command counts
+## when a trigger on a chat message requires the command to be exactly that
+## word; a condition that only excludes, contains or starts with something is
+## left out. Listed whether or not the event is enabled.
+##
 ## JSON key [code]chatCommands[/code].
 var chat_commands: Array[String] = []
 
@@ -55,6 +66,7 @@ static func parse(json: Variant) -> TclCustomEventDefinition:
 	for _triggers_key in _triggers_source:
 		out.triggers[TclJson.as_string(_triggers_key)] = _triggers_source[_triggers_key]
 	out.conditions_mode = TclCustomEventConditionsMode.from_wire(TclJson.as_string(TclJson.read_value(object, "conditionsMode")))
+	out.suppress_stream_event = TclJson.as_bool(TclJson.read_value(object, "suppressStreamEvent"))
 	out.created_at = TclJson.as_string(TclJson.read_value(object, "createdAt"))
 	out.updated_at = TclJson.as_string(TclJson.read_value(object, "updatedAt"))
 	if TclJson.has_value(object, "userId"):
@@ -83,6 +95,7 @@ func to_dictionary() -> Dictionary:
 		_triggers_out[_triggers_wk] = triggers[_triggers_wk]
 	out["triggers"] = _triggers_out
 	out["conditionsMode"] = TclCustomEventConditionsMode.to_wire(conditions_mode)
+	out["suppressStreamEvent"] = suppress_stream_event
 	out["createdAt"] = created_at
 	out["updatedAt"] = updated_at
 	if user_id != null:

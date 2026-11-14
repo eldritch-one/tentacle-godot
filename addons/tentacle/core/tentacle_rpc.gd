@@ -37,6 +37,13 @@ func call_procedure(
 	fail(on_complete, "the Tentacle RPC client is not configured")
 
 
+## Takes one [code]Rpc_Response[/code] the session received. Only a transport that sends
+## its calls over the session, [TentacleConnectionRpc], has any to take; this one ignores
+## it.
+func handle_response(_data: Dictionary) -> void:
+	pass
+
+
 # Shared rather than duplicated, because the one invariant every caller relies on is that
 # the callback fires exactly once on every path.
 ## Reports a failure a call never got far enough to discover itself, calling

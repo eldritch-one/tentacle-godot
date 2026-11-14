@@ -1,25 +1,26 @@
 # Tentacle for Godot
 
-The Tentacle addon for Godot 4.4 and later: `addons/tentacle`, as each release ships it on https://www.tentacle.live/download.
+The Tentacle addon for Godot 4.4 and later: `addons/tentacle` and `addons/tentacle_embedded`, as each release ships them on https://www.tentacle.live/download.
 
-Every version is a tag, `v<version>`; this one is `v1.1.0`. `main` is the newest stable version, and `all-releases` holds every version in the order they were published.
+Every version is a tag, `v<version>`; this one is `v1.2.0`. `main` is the newest stable version, and `all-releases` holds every version in the order they were published.
 
 ## Install this version
 
 With gd-plug, in `plug.gd`:
 
 ```gdscript
-plug("https://github.com/eldritch-one/tentacle-godot.git", {"tag": "v1.1.0"})
+plug("https://github.com/eldritch-one/tentacle-godot.git", {"tag": "v1.2.0"})
 ```
 
 then `godot --headless -s plug.gd install`.
 
-With GodotEnv, in `addons.json`:
+With GodotEnv, in `addons.json` (one entry for each folder):
 
 ```json
 {
   "addons": {
-    "tentacle": { "url": "https://github.com/eldritch-one/tentacle-godot.git", "checkout": "v1.1.0", "subfolder": "addons/tentacle" }
+    "tentacle": { "url": "https://github.com/eldritch-one/tentacle-godot.git", "checkout": "v1.2.0", "subfolder": "addons/tentacle" },
+    "tentacle_embedded": { "url": "https://github.com/eldritch-one/tentacle-godot.git", "checkout": "v1.2.0", "subfolder": "addons/tentacle_embedded" }
   }
 }
 ```
@@ -29,10 +30,10 @@ then `godotenv addons install`.
 With git alone:
 
 ```sh
-git clone --depth 1 --branch v1.1.0 https://github.com/eldritch-one/tentacle-godot.git tentacle-godot
+git clone --depth 1 --branch v1.2.0 https://github.com/eldritch-one/tentacle-godot.git tentacle-godot
 ```
 
-and copy its `addons/tentacle` into your project's `addons/`.
+and copy its `addons/tentacle` and `addons/tentacle_embedded` into your project's `addons/`.
 
 A git submodule does not work: Godot needs the addon at `res://addons/tentacle`, and a submodule puts this repository's root, not its `addons/` folder, where it is added.
 
@@ -44,7 +45,7 @@ GodotEnv checks out the tag before it fetches, so installing a version published
 
 ## Licenses
 
-The addon's license is in `LICENSE`.
+The addon's license is in `LICENSE`, and the Tentacle core library it carries is under the Tentacle Core License, in `TENTACLE-CORE-LICENSE.md`.
 
 ## Help
 

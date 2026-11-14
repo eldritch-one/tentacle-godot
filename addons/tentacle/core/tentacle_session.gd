@@ -34,6 +34,11 @@ signal frame(type: String, data: Dictionary)
 const SESSION_HELLO: String = "Session_Hello"
 const SESSION_WELCOME: String = "Session_Welcome"
 
+## The reason Tentacle closes a session with when its user set a connection
+## password and the game sent none, or a wrong one.
+# The app's SESSION_PASSWORD_REFUSED (packages/common/src/json/engine-session-json.ts).
+const PASSWORD_REFUSED_REASON: String = "connection password missing or wrong"
+
 ## How long the socket may take to open, and then to be greeted, in seconds.
 ##
 ## One budget covering both halves: either stalling means the same thing, and the
@@ -64,6 +69,9 @@ var reconnect: TentacleReconnectPolicy = TentacleReconnectPolicy.new()
 var _socket: TentacleSocket = null
 var _want_connection: bool = false
 var _failures: int = 0
+# Whether the "Tentacle wants its connection password" warning has been given since
+# the last session, so it is said once rather than on every retry.
+var _reported_password_refused: bool = false
 
 # A monotonic accumulator rather than a wall clock, so a system clock change cannot
 # strand the retry schedule.
@@ -92,6 +100,12 @@ func set_socket(socket: TentacleSocket) -> void:
 ## The transport in use.
 func socket() -> TentacleSocket:
 	return _socket
+
+
+## True from [method connect_session] until [method disconnect_session]: while the session
+## holds, or keeps trying to open, a connection.
+func wants_connection() -> bool:
+	return _want_connection
 
 
 ## True once the handshake has completed.
@@ -208,7 +222,23 @@ func _on_socket_opened() -> void:
 
 
 func _on_socket_closed(code: int, reason: String) -> void:
-	if not reason.is_empty():
+	if reason == PASSWORD_REFUSED_REASON:
+		# The user's to fix, on one side or the other, so it is said once, plainly,
+		# and the session keeps trying: clearing or matching the password in Tentacle
+		# lets the next attempt in.
+		if not _reported_password_refused:
+			_reported_password_refused = true
+			var sent := identity != null and not identity.password.is_empty()
+			TentacleLog.warn(
+				(
+					"Tentacle has a connection password set, and %s. Set the Tentacle "
+					+ "autoload's connection_password, or Project Settings > Tentacle > "
+					+ "Connection > Connection Password, to the one under Settings > System > "
+					+ "Connection Password in Tentacle. Retrying in the background."
+				)
+				% ("the one this game sent is wrong" if sent else "this game sent none")
+			)
+	elif not reason.is_empty():
 		TentacleLog.info("the engine socket closed (%d): %s" % [code, reason])
 	_schedule_retry()
 
@@ -247,5 +277,6 @@ func _handle_welcome(data: Dictionary) -> void:
 
 	session_id = new_id
 	_failures = 0
+	_reported_password_refused = false
 	_set_status(TclConnectionStatus.Value.CONNECTED)
 	session_opened.emit(session_id)

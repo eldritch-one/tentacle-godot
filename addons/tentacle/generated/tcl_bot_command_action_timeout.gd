@@ -6,10 +6,10 @@ class_name TclBotCommandAction_Timeout
 extends TclBotCommandAction
 
 ## Times out the viewer who used the command.
+
+
+## How long the timeout lasts, in seconds.
 ##
-## Generated from the tentacle-web type [code]BotCommandAction_Timeout[/code].
-
-
 ## JSON key [code]durationSeconds[/code].
 var duration_seconds: int = 0
 

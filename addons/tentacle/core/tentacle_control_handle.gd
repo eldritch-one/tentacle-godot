@@ -38,11 +38,18 @@ var id: String:
 	get:
 		return control.id if control != null else ""
 
-var _owner: Tentacle_CustomControls = null
+var _owner: Tentacle_CustomControls:
+	get:
+		return _owner_ref.get_ref() as Tentacle_CustomControls if _owner_ref != null else null
+
+# Held weakly because the surface holds every handle it made: two RefCounted objects
+# that hold each other are never freed, and the surface holds the session, so a game's
+# registered controls kept the session, its socket, and the transport alive for good.
+var _owner_ref: WeakRef = null
 
 
 func _init(owner: Tentacle_CustomControls = null, for_control: TclCustomControl = null) -> void:
-	_owner = owner
+	_owner_ref = weakref(owner) if owner != null else null
 	control = for_control
 	is_registered = owner != null and for_control != null
 
@@ -52,14 +59,16 @@ func _init(owner: Tentacle_CustomControls = null, for_control: TclCustomControl 
 ## Call after changing a field on [member control] from code. The scene nodes do
 ## this for you whenever their value, label, ordering, or group changes.
 func push_state() -> void:
-	if _owner != null:
-		_owner.push_state(self)
+	var owner := _owner
+	if owner != null:
+		owner.push_state(self)
 
 
 ## Removes the control from Tentacle. Safe to call more than once.
 func unregister() -> void:
-	if _owner != null:
-		_owner.unregister_handle(self)
+	var owner := _owner
+	if owner != null:
+		owner.unregister_handle(self)
 
 
 ## Applies an inbound control event and raises the matching signal.
