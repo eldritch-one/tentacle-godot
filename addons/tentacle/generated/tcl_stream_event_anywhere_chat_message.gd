@@ -5,7 +5,7 @@
 class_name TclStreamEvent_Anywhere_ChatMessage
 extends TclStreamEventAnywhereBase
 
-## Cross-platform "Anywhere" view of ChatMessage events. Carries the $-prefixed normalized fields shared between Twitch and Kick variants.
+## Cross-platform "Anywhere" view of ChatMessage events. Carries the $-prefixed normalized fields shared by every platform's variants.
 
 
 ## JSON key [code]$command[/code]. Either [code]null[/code] or a string; GDScript has no nullable form for that type.
@@ -116,3 +116,12 @@ func get_kick_event() -> TclStreamEvent_Kick_ChatMessage:
 	if _retained_payload.is_empty():
 		return null
 	return TclStreamEvent_Kick_ChatMessage.parse(_retained_payload)
+
+
+## This event's youtube form, or [code]null[/code] when it came from elsewhere.
+func get_youtube_event() -> TclStreamEvent_YouTube_TextMessage:
+	if platform != TclStreamPlatform.Value.YOUTUBE:
+		return null
+	if _retained_payload.is_empty():
+		return null
+	return TclStreamEvent_YouTube_TextMessage.parse(_retained_payload)

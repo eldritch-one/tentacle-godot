@@ -4,10 +4,11 @@ extends RefCounted
 ## Checks and sends the chat messages a game writes.
 ##
 ## What [method TentacleRuntime.send_chat_message], [method Tentacle_Twitch.send_chat_message],
-## and [method Tentacle_Kick.post_chat_message] all send through, so a message is checked
-## the same way whichever of them a game calls. A game calls those rather than this.
+## [method Tentacle_Kick.post_chat_message], and [method Tentacle_YouTube.send_chat_message]
+## all send through, so a message is checked the same way whichever of them a game calls.
+## A game calls those rather than this.
 
-# One sender shared by the entry point and both platform surfaces, rather than each
+# One sender shared by the entry point and every platform surface, rather than each
 # platform surface calling back into TentacleClient as Unreal's components call their
 # owning actor: the client owns the surfaces, and a RefCounted surface holding its owner
 # would be a reference cycle neither side ever frees.
@@ -67,6 +68,23 @@ func post_kick(content: String, type: TclKickChatMessageType.Value, reply_to_mes
 	return true
 
 
+## Sends [param message] to YouTube alone, or refuses it and returns false. YouTube has no
+## send of its own on the wire and no bot identity, so this is the cross-platform send
+## aimed at YouTube, as the streamer.
+func send_youtube(message: String) -> bool:
+	if not _is_sendable(message, Tentacle_YouTube.CHAT_MESSAGE_MAX_LENGTH):
+		return false
+	if _session == null:
+		return false
+
+	# An absent isBot means false, as in _send.
+	_session.send(
+		"Stream_SendChatMessage",
+		{"message": message, "platform": TclStreamPlatform.to_wire(TclStreamPlatform.Value.YOUTUBE)}
+	)
+	return true
+
+
 func _send(message: String, is_bot: bool, viewer_id: String) -> bool:
 	if not _is_sendable(message):
 		return false
@@ -85,15 +103,15 @@ func _send(message: String, is_bot: bool, viewer_id: String) -> bool:
 	return true
 
 
-## Whether every platform accepts [param text], logging why when it does not.
-func _is_sendable(text: String) -> bool:
+## Whether [param text] fits [param max_length], logging why when it does not.
+func _is_sendable(text: String, max_length: int = TentacleClient.CHAT_MESSAGE_MAX_LENGTH) -> bool:
 	if text.strip_edges().is_empty():
 		TentacleLog.warn("refusing to send an empty chat message")
 		return false
-	if text.length() > TentacleClient.CHAT_MESSAGE_MAX_LENGTH:
+	if text.length() > max_length:
 		TentacleLog.warn(
 			"refusing to send a chat message of %d characters; the limit is %d"
-			% [text.length(), TentacleClient.CHAT_MESSAGE_MAX_LENGTH]
+			% [text.length(), max_length]
 		)
 		return false
 	return true

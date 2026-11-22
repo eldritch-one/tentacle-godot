@@ -3,9 +3,9 @@ extends RefCounted
 
 ## Re-emits the signals other objects declare as the same-named signals of one target.
 ##
-## What [TentacleEventRelay], [TentacleTwitchEventRelay], and [TentacleKickEventRelay] are
-## built on, and how the [code]Tentacle[/code] autoload raises its client's stream signals
-## as its own. A game has no reason to use it directly.
+## What [TentacleEventRelay], [TentacleTwitchEventRelay], [TentacleKickEventRelay], and
+## [TentacleYouTubeEventRelay] are built on, and how the [code]Tentacle[/code] autoload
+## raises its client's stream signals as its own. A game has no reason to use it directly.
 
 # Signals are read off each source's script rather than listed by hand, so whatever a
 # surface declares is forwarded; the relays' tests hold each relay's own declarations to

@@ -5,7 +5,7 @@
 class_name TclStreamEvent_Anywhere_ChannelUpdate
 extends TclStreamEventAnywhereBase
 
-## Cross-platform "Anywhere" view of ChannelUpdate events. Carries the $-prefixed normalized fields shared between Twitch and Kick variants.
+## Cross-platform "Anywhere" view of ChannelUpdate events. Carries the $-prefixed normalized fields shared by every platform's variants.
 
 
 ## JSON key [code]$streamTitle[/code]. Either [code]null[/code] or a string; GDScript has no nullable form for that type.

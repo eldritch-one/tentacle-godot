@@ -5,8 +5,6 @@
 class_name TclStreamEventType_Kick
 
 ## Kick event type, named as Kick names its webhook events.
-## Gifted Kicks ([code]kicks.gifted[/code]) are not reported, because Kick's live feed
-## does not carry them.
 ##
 ## Values cross the wire as strings; use [method from_wire] and [method to_wire] to convert.
 
@@ -31,6 +29,8 @@ enum Value {
 	LIVESTREAM_STATUS_UPDATED,
 	## Wire value [code]"moderation.banned"[/code].
 	MODERATION_BANNED,
+	## Wire value [code]"kicks.gifted"[/code].
+	KICKS_GIFTED,
 }
 
 
@@ -59,6 +59,8 @@ static func from_wire(wire: String) -> Value:
 			return Value.LIVESTREAM_STATUS_UPDATED
 		"moderation.banned":
 			return Value.MODERATION_BANNED
+		"kicks.gifted":
+			return Value.KICKS_GIFTED
 	return Value.CHANNEL_FOLLOWED
 
 
@@ -85,6 +87,8 @@ static func is_known(wire: String) -> bool:
 			return true
 		"moderation.banned":
 			return true
+		"kicks.gifted":
+			return true
 	return false
 
 
@@ -109,4 +113,6 @@ static func to_wire(value: Value) -> String:
 			return "livestream.status.updated"
 		Value.MODERATION_BANNED:
 			return "moderation.banned"
+		Value.KICKS_GIFTED:
+			return "kicks.gifted"
 	return "channel.followed"

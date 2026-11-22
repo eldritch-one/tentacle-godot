@@ -40,6 +40,10 @@ signal OnChannelSubscriptionRenewal(event: TclStreamEvent_Kick_ChannelSubscripti
 ## Carries the viewer the event concerns.
 signal OnChatMessage(event: TclStreamEvent_Kick_ChatMessage, viewer: TclViewer)
 
+## Kick Kicks gifted event (a viewer sent the streamer Kicks, Kick's own currency).
+## Carries the viewer the event concerns.
+signal OnKicksGifted(event: TclStreamEvent_Kick_KicksGifted, viewer: TclViewer)
+
 ## Kick livestream metadata updated event.
 ## Carries no viewer; anyone the event names is on the event itself.
 signal OnLivestreamMetadataUpdated(event: TclStreamEvent_Kick_LivestreamMetadataUpdated)
@@ -72,6 +76,9 @@ func _emit_platform_event(event: TclStreamEventBase, viewer: TclViewer) -> bool:
 		return true
 	if event is TclStreamEvent_Kick_ChatMessage:
 		OnChatMessage.emit(event as TclStreamEvent_Kick_ChatMessage, viewer)
+		return true
+	if event is TclStreamEvent_Kick_KicksGifted:
+		OnKicksGifted.emit(event as TclStreamEvent_Kick_KicksGifted, viewer)
 		return true
 	if event is TclStreamEvent_Kick_LivestreamMetadataUpdated:
 		OnLivestreamMetadataUpdated.emit(event as TclStreamEvent_Kick_LivestreamMetadataUpdated)

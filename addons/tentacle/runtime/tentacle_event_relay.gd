@@ -3,8 +3,8 @@ class_name TentacleEventRelay
 extends Node
 
 ## Re-emits every signal of the [code]Tentacle[/code] autoload and its surfaces other
-## than [code]twitch[/code] and [code]kick[/code], so a scene can connect them from the
-## editor's Node dock.
+## than [code]twitch[/code], [code]kick[/code], and [code]youtube[/code], so a scene can
+## connect them from the editor's Node dock.
 ##
 ## The autoload lives outside every scene, so the editor cannot show its signals while
 ## you edit one. Put a TentacleEventRelay in the scene, select it, and its Node dock
@@ -13,9 +13,9 @@ extends Node
 ## any other. Each one carries the same name and the same typed parameters as the signal
 ## it relays, so a handler written for one works for the other.
 ##
-## Each platform's own signals have a relay of their own, [TentacleTwitchEventRelay] and
-## [TentacleKickEventRelay], because Kick's [code]OnChatMessage[/code] and the autoload's
-## are different signals under one name.
+## Each platform's own signals have a relay of their own, [TentacleTwitchEventRelay],
+## [TentacleKickEventRelay], and [TentacleYouTubeEventRelay], because Kick's
+## [code]OnChatMessage[/code] and the autoload's are different signals under one name.
 ##
 ## The relay listens while it is in the tree and lets go when it leaves, so there is
 ## nothing to disconnect by hand. Several may coexist. Connecting in code works as well,
@@ -39,6 +39,10 @@ signal OnConnectionStatusChanged(status: TclConnectionStatus.Value)
 
 ## A session opened and carries this id. Relays [signal TentacleRuntime.OnSessionOpened].
 signal OnSessionOpened(session_id: String)
+
+## Whether what Tentacle keeps is saved changed. Relays
+## [signal TentacleRuntime.OnDataStatusChanged].
+signal OnDataStatusChanged(data_status: TclDataStatus)
 
 # --- Stream, across platforms ------------------------------------------------
 

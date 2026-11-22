@@ -6,7 +6,7 @@ extends RefCounted
 ## Owns the session and the surfaces, and routes every message from Tentacle to the
 ## surface that handles it. The cross-platform stream signals, the catch-all, the chat
 ## split, chat joins, and chat sends are its own; each platform's own events are on
-## [member twitch] and [member kick]; and [member custom_controls],
+## [member twitch], [member kick], and [member youtube]; and [member custom_controls],
 ## [member custom_events], [member viewer_properties], [member viewers], [member obs],
 ## [member bot], [member timers], and [member subathon] carry the rest, plus connection
 ## state.
@@ -44,10 +44,10 @@ signal OnStreamEvent(event: TclStreamEventBase, viewer: TclViewer)
 ## Permission required on Twitch: "Who's in chat"
 signal OnChatJoin(viewer: TclViewer)
 
-## A chat message that is **not** a command, on either platform.
+## A chat message that is **not** a command, on any platform.
 signal OnChatMessage(chat_message: TclStreamEvent_Anywhere_ChatMessage, viewer: TclViewer)
 
-## A chat message the app classified as a command, on either platform.
+## A chat message the app classified as a command, on any platform.
 ##
 ## A command does **not** also raise [signal OnChatMessage], so a game can listen to one
 ## without filtering the other back out. A message can raise neither: one that fires a
@@ -65,38 +65,46 @@ signal OnChatMessageWithEmotes(chat_message: TclStreamEvent_Anywhere_ChatMessage
 
 # --- Cross-platform views ----------------------------------------------------
 
-## A viewer was banned or timed out, on either platform.
+## A viewer was banned or timed out, on any platform.
 ## Permission required on Twitch: "Bans and timeouts"
 signal OnBan(event: TclStreamEvent_Anywhere_Ban, viewer: TclViewer)
 
-## The channel's title, category, or similar changed, on either platform.
+## The channel's title, category, or similar changed, on Twitch or Kick.
 ##
 ## Carries **no viewer**: it describes the channel, not a person.
 signal OnChannelUpdate(event: TclStreamEvent_Anywhere_ChannelUpdate)
 
-## A donation, on either platform: a Twitch cheer, for one.
+## A donation, on any platform: a Twitch cheer, or a YouTube Super Chat or Super Sticker.
 ## Permission required on Twitch: "Bits"
 signal OnDonation(event: TclStreamEvent_Anywhere_Donation, viewer: TclViewer)
 
-## A new follower, on either platform.
+## A new follower, on Twitch or Kick.
 ## Permission required on Twitch: "Follows"
 signal OnFollow(event: TclStreamEvent_Anywhere_Follow, viewer: TclViewer)
 
-## A channel-points or reward redemption, on either platform.
+## A channel-points or reward redemption, on Twitch or Kick.
 ## Permissions required on Twitch: "Channel Points redemptions" or "Channel Points rewards"
 signal OnRedemption(event: TclStreamEvent_Anywhere_Redemption, viewer: TclViewer)
 
-## A new subscription, on either platform.
+## A new subscription, or a new member on YouTube, on any platform.
 ## Permission required on Twitch: "Subscriptions"
 signal OnSubscription(event: TclStreamEvent_Anywhere_Subscription, viewer: TclViewer)
 
-## A gifted subscription, on either platform.
+## A gifted subscription, or gifted memberships on YouTube, on any platform.
 ## Permission required on Twitch: "Subscriptions"
 signal OnSubscriptionGift(event: TclStreamEvent_Anywhere_SubscriptionGift, viewer: TclViewer)
 
-## A renewed subscription, on either platform.
+## A renewed subscription, or a membership milestone on YouTube, on any platform.
 ## Permission required on Twitch: "Subscriptions"
 signal OnSubscriptionRenewal(event: TclStreamEvent_Anywhere_SubscriptionRenewal, viewer: TclViewer)
+
+# --- Tentacle's data ---------------------------------------------------------
+
+## Whether what Tentacle keeps is saved changed, as a session opened: [param data_status] is
+## the new [member data_status]. Raised only when it differs from the one before, so a
+## reconnect that changes nothing raises nothing. It's raised before
+## [member connection_status] reads connected.
+signal OnDataStatusChanged(data_status: TclDataStatus)
 
 ## The longest chat message Tentacle will send.
 const CHAT_MESSAGE_MAX_LENGTH: int = 500
@@ -108,6 +116,10 @@ var twitch: Tentacle_Twitch = null
 ## Kick on its own: its events, one signal per kind, and the calls that address Kick
 ## alone, each named as Kick's own documentation names it.
 var kick: Tentacle_Kick = null
+
+## YouTube on its own: its events, one signal per kind, and the call that addresses YouTube
+## alone, each named as YouTube's own documentation names it.
+var youtube: Tentacle_YouTube = null
 
 ## Controls this game puts in Tentacle's custom-controls panel.
 var custom_controls: Tentacle_CustomControls = null
@@ -155,6 +167,9 @@ var _dedup: TentacleDeduplicator = TentacleDeduplicator.new()
 var _rpc: TentacleRpc = null
 var _chat: TentacleChatSender = null
 var _quiet_events: TentacleQuietEvents = TentacleQuietEvents.new()
+var _data_status: TclDataStatus = TclDataStatus.new()
+## Whether [member _data_status] changed with a welcome whose session has not opened yet.
+var _data_status_unannounced: bool = false
 
 
 func _init(socket: TentacleSocket = null, rpc: TentacleRpc = null) -> void:
@@ -163,6 +178,7 @@ func _init(socket: TentacleSocket = null, rpc: TentacleRpc = null) -> void:
 	session = TentacleSession.new(socket)
 	session.frame.connect(_on_frame)
 	session.session_opened.connect(_on_session_opened)
+	session.data_status_received.connect(_on_data_status_received)
 
 	_chat = TentacleChatSender.new(session)
 	viewer_properties = Tentacle_ViewerProperties.new(_rpc)
@@ -170,6 +186,7 @@ func _init(socket: TentacleSocket = null, rpc: TentacleRpc = null) -> void:
 	viewer_properties.bind_viewers(viewers)
 	twitch = Tentacle_Twitch.new(_chat, _rpc)
 	kick = Tentacle_Kick.new(_chat, _rpc)
+	youtube = Tentacle_YouTube.new(_chat)
 	custom_controls = Tentacle_CustomControls.new(session)
 	custom_events = Tentacle_CustomEvents.new()
 	obs = Tentacle_Obs.new(session, _rpc)
@@ -206,6 +223,23 @@ var is_session_connected: bool:
 var session_id: String:
 	get:
 		return session.session_id if session != null else ""
+
+
+## Whether what Tentacle keeps, such as sign-ins, viewers, and their values, is saved, as
+## Tentacle said when the last session opened. Not reported until a session opens, and kept
+## when the session closes, until the next one opens. [signal OnDataStatusChanged] follows
+## it.
+var data_status: TclDataStatus:
+	get:
+		return _data_status
+
+
+## True when Tentacle said nothing it keeps is saved this session, because it couldn't use
+## its data folder or has none: [member data_status] says why, and its
+## [member TclDataStatus.message] says what to do. False until a session opens.
+var is_data_temporary: bool:
+	get:
+		return _data_status.is_temporary
 
 
 ## Points the client at a different RPC transport. The [code]Tentacle[/code] autoload
@@ -249,9 +283,11 @@ func advance(delta: float) -> void:
 ##
 ## Checked here rather than left for the app to reject: an empty message and one over
 ## [constant CHAT_MESSAGE_MAX_LENGTH] are refused with a log line. Returns false when the
-## message was refused. [method Tentacle_Twitch.send_chat_message] and
-## [method Tentacle_Kick.post_chat_message] send on one platform alone, with that
-## platform's own options.
+## message was refused. YouTube's own limit is shorter
+## ([constant Tentacle_YouTube.CHAT_MESSAGE_MAX_LENGTH]), so a longer message reaches every
+## other connected platform but not YouTube. [method Tentacle_Twitch.send_chat_message],
+## [method Tentacle_Kick.post_chat_message], and [method Tentacle_YouTube.send_chat_message]
+## send on one platform alone, with that platform's own options.
 func send_chat_message(message: String, is_bot: bool = false) -> bool:
 	return _chat.send(message, is_bot)
 
@@ -288,6 +324,8 @@ func handle_stream_event(data: Dictionary) -> void:
 		twitch.handle_event(stream_event as TclStreamEvent_Twitch_Base, viewer)
 	elif stream_event is TclStreamEvent_Kick_Base:
 		kick.handle_event(stream_event as TclStreamEvent_Kick_Base, viewer)
+	elif stream_event is TclStreamEvent_YouTube_Base:
+		youtube.handle_event(stream_event as TclStreamEvent_YouTube_Base, viewer)
 	else:
 		# A platform this version predates: the catch-all above is all it has.
 		return
@@ -314,6 +352,9 @@ func handle_chat_join(data: Dictionary) -> void:
 
 
 func _on_session_opened(_new_session_id: String) -> void:
+	# The welcome's data status was kept before the connection status changed, so its
+	# handlers read it; it is announced after, as on every plugin.
+	_announce_data_status()
 	# Tentacle drops a session's controls the moment its socket closes, so every new
 	# session starts by replaying the whole registry.
 	custom_controls.replay()
@@ -322,6 +363,33 @@ func _on_session_opened(_new_session_id: String) -> void:
 	connections.send_held_disconnects()
 	if refresh_registry_on_connect:
 		viewer_properties.refresh_registry()
+
+
+## Takes [param status], from a session's welcome, as the one in force when it differs
+## from the one before. The session hands it over before its connection status changes,
+## so those handlers read it; it is announced once the session has opened.
+func _on_data_status_received(status: TclDataStatus) -> void:
+	if status.equals(_data_status):
+		return
+	_data_status = status
+	_data_status_unannounced = true
+
+
+## Says the status kept from the welcome in the output and with
+## [signal OnDataStatusChanged], when it changed.
+func _announce_data_status() -> void:
+	if not _data_status_unannounced:
+		return
+	_data_status_unannounced = false
+	var status := _data_status
+	if status.is_temporary:
+		# Tentacle started without a data folder on purpose, so it is worth a line rather
+		# than a warning; anything else is a folder the developer has to look at.
+		if status.reason == TclDataTemporaryReason.Value.NO_DATA_FOLDER:
+			TentacleLog.notice(status.message)
+		else:
+			TentacleLog.warn(status.message)
+	OnDataStatusChanged.emit(status)
 
 
 # Routing on the wire type in one place, rather than subscribing to a signal per message

@@ -30,6 +30,10 @@ signal session_opened(new_session_id: String)
 ## One inbound frame that is not part of the handshake, for the client to route.
 signal frame(type: String, data: Dictionary)
 
+## A session's welcome said whether what Tentacle keeps is saved. Raised for every welcome,
+## before the session reports itself connected, so whoever hears that reads the new status.
+signal data_status_received(data_status: TclDataStatus)
+
 ## The handshake frames, which sit outside the generated message surface.
 const SESSION_HELLO: String = "Session_Hello"
 const SESSION_WELCOME: String = "Session_Welcome"
@@ -278,5 +282,8 @@ func _handle_welcome(data: Dictionary) -> void:
 	session_id = new_id
 	_failures = 0
 	_reported_password_refused = false
+	# A Tentacle from before the status was reported sends none, which reads as not
+	# reported rather than as temporary.
+	data_status_received.emit(TclDataStatus.parse(TclJson.read_value(data, "dataStatus")))
 	_set_status(TclConnectionStatus.Value.CONNECTED)
 	session_opened.emit(session_id)

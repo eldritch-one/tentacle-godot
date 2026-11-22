@@ -5,7 +5,7 @@
 class_name TclStreamEvent_Anywhere_Redemption
 extends TclStreamEventAnywhereBase
 
-## Cross-platform "Anywhere" view of Redemption events. Carries the $-prefixed normalized fields shared between Twitch and Kick variants.
+## Cross-platform "Anywhere" view of Redemption events. Carries the $-prefixed normalized fields shared by every platform's variants.
 
 
 ## JSON key [code]$redeemerUserId[/code].

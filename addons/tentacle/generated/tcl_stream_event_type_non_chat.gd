@@ -149,6 +149,30 @@ enum Value {
 	MODERATION_BANNED,
 	## Wire value [code]"channel.custom_power_up_redemption.add"[/code].
 	CHANNEL_CUSTOM_POWER_UP_REDEMPTION_ADD,
+	## Wire value [code]"chatEndedEvent"[/code].
+	CHAT_ENDED_EVENT,
+	## Wire value [code]"giftMembershipReceivedEvent"[/code].
+	GIFT_MEMBERSHIP_RECEIVED_EVENT,
+	## Wire value [code]"memberMilestoneChatEvent"[/code].
+	MEMBER_MILESTONE_CHAT_EVENT,
+	## Wire value [code]"membershipGiftingEvent"[/code].
+	MEMBERSHIP_GIFTING_EVENT,
+	## Wire value [code]"messageDeletedEvent"[/code].
+	MESSAGE_DELETED_EVENT,
+	## Wire value [code]"newSponsorEvent"[/code].
+	NEW_SPONSOR_EVENT,
+	## Wire value [code]"sponsorOnlyModeEndedEvent"[/code].
+	SPONSOR_ONLY_MODE_ENDED_EVENT,
+	## Wire value [code]"sponsorOnlyModeStartedEvent"[/code].
+	SPONSOR_ONLY_MODE_STARTED_EVENT,
+	## Wire value [code]"superChatEvent"[/code].
+	SUPER_CHAT_EVENT,
+	## Wire value [code]"superStickerEvent"[/code].
+	SUPER_STICKER_EVENT,
+	## Wire value [code]"userBannedEvent"[/code].
+	USER_BANNED_EVENT,
+	## Wire value [code]"kicks.gifted"[/code].
+	KICKS_GIFTED,
 }
 
 
@@ -297,6 +321,30 @@ static func from_wire(wire: String) -> Value:
 			return Value.MODERATION_BANNED
 		"channel.custom_power_up_redemption.add":
 			return Value.CHANNEL_CUSTOM_POWER_UP_REDEMPTION_ADD
+		"chatEndedEvent":
+			return Value.CHAT_ENDED_EVENT
+		"giftMembershipReceivedEvent":
+			return Value.GIFT_MEMBERSHIP_RECEIVED_EVENT
+		"memberMilestoneChatEvent":
+			return Value.MEMBER_MILESTONE_CHAT_EVENT
+		"membershipGiftingEvent":
+			return Value.MEMBERSHIP_GIFTING_EVENT
+		"messageDeletedEvent":
+			return Value.MESSAGE_DELETED_EVENT
+		"newSponsorEvent":
+			return Value.NEW_SPONSOR_EVENT
+		"sponsorOnlyModeEndedEvent":
+			return Value.SPONSOR_ONLY_MODE_ENDED_EVENT
+		"sponsorOnlyModeStartedEvent":
+			return Value.SPONSOR_ONLY_MODE_STARTED_EVENT
+		"superChatEvent":
+			return Value.SUPER_CHAT_EVENT
+		"superStickerEvent":
+			return Value.SUPER_STICKER_EVENT
+		"userBannedEvent":
+			return Value.USER_BANNED_EVENT
+		"kicks.gifted":
+			return Value.KICKS_GIFTED
 	return Value.CHANNEL_AD_BREAK_BEGIN
 
 
@@ -443,6 +491,30 @@ static func is_known(wire: String) -> bool:
 			return true
 		"channel.custom_power_up_redemption.add":
 			return true
+		"chatEndedEvent":
+			return true
+		"giftMembershipReceivedEvent":
+			return true
+		"memberMilestoneChatEvent":
+			return true
+		"membershipGiftingEvent":
+			return true
+		"messageDeletedEvent":
+			return true
+		"newSponsorEvent":
+			return true
+		"sponsorOnlyModeEndedEvent":
+			return true
+		"sponsorOnlyModeStartedEvent":
+			return true
+		"superChatEvent":
+			return true
+		"superStickerEvent":
+			return true
+		"userBannedEvent":
+			return true
+		"kicks.gifted":
+			return true
 	return false
 
 
@@ -587,4 +659,28 @@ static func to_wire(value: Value) -> String:
 			return "moderation.banned"
 		Value.CHANNEL_CUSTOM_POWER_UP_REDEMPTION_ADD:
 			return "channel.custom_power_up_redemption.add"
+		Value.CHAT_ENDED_EVENT:
+			return "chatEndedEvent"
+		Value.GIFT_MEMBERSHIP_RECEIVED_EVENT:
+			return "giftMembershipReceivedEvent"
+		Value.MEMBER_MILESTONE_CHAT_EVENT:
+			return "memberMilestoneChatEvent"
+		Value.MEMBERSHIP_GIFTING_EVENT:
+			return "membershipGiftingEvent"
+		Value.MESSAGE_DELETED_EVENT:
+			return "messageDeletedEvent"
+		Value.NEW_SPONSOR_EVENT:
+			return "newSponsorEvent"
+		Value.SPONSOR_ONLY_MODE_ENDED_EVENT:
+			return "sponsorOnlyModeEndedEvent"
+		Value.SPONSOR_ONLY_MODE_STARTED_EVENT:
+			return "sponsorOnlyModeStartedEvent"
+		Value.SUPER_CHAT_EVENT:
+			return "superChatEvent"
+		Value.SUPER_STICKER_EVENT:
+			return "superStickerEvent"
+		Value.USER_BANNED_EVENT:
+			return "userBannedEvent"
+		Value.KICKS_GIFTED:
+			return "kicks.gifted"
 	return "channel.ad_break.begin"

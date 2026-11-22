@@ -11,12 +11,12 @@ extends RefCounted
 ## JSON key [code]platform[/code].
 var platform: TclStreamPlatform.Value = TclStreamPlatform.Value.TWITCH
 
-## The page to open: Twitch's activation page, or Kick's sign-in page.
+## The page to open: Twitch's or Google's activation page, or Kick's sign-in page.
 ##
 ## JSON key [code]url[/code].
 var url: String = ""
 
-## The code to enter on that page, when the platform asks for one (Twitch).
+## The code to enter on that page, when the platform asks for one (Twitch and YouTube).
 ##
 ## JSON key [code]userCode[/code]. Optional on the wire. Either [code]null[/code] or a string; GDScript has no nullable form for that type.
 var user_code: Variant = null

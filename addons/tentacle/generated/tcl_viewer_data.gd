@@ -34,6 +34,7 @@ static func parse(json: Variant) -> TclViewerData:
 	out.id = TclJson.as_string(TclJson.read_value(object, "id"))
 	out.kick = TclViewerKick.parse(TclJson.read_value(object, "kick"))
 	out.twitch = TclViewerTwitch.parse(TclJson.read_value(object, "twitch"))
+	out.youtube = TclViewerYouTube.parse(TclJson.read_value(object, "youtube"))
 	out.updated_at = TclJson.as_string(TclJson.read_value(object, "updatedAt"))
 	if TclJson.has_value(object, "isMock"):
 		out.is_mock = TclJson.as_bool(object["isMock"])
@@ -60,6 +61,8 @@ func to_dictionary() -> Dictionary:
 		out["kick"] = TclJson.class_to_dictionary(kick)
 	if twitch != null:
 		out["twitch"] = TclJson.class_to_dictionary(twitch)
+	if youtube != null:
+		out["youtube"] = TclJson.class_to_dictionary(youtube)
 	out["updatedAt"] = updated_at
 	if is_mock != null:
 		out["isMock"] = is_mock

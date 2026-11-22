@@ -127,10 +127,10 @@ func has_permission(platform: TclStreamPlatform.Value, permission: TclPlatformPe
 ## button does: Tentacle connects it, the sign-in page opens in the player's browser
 ## unless [param open_browser] is false, and the call returns how it ended, so await it.
 ## [param on_prompt] is called with the [TclPlatformConnectionPrompt] as the page opens,
-## with the code to show for Twitch. Signing in to the same platform again ends this call
-## as cancelled. With the Tentacle app, which has its own sign-in, it returns at once as
-## an error. [param permissions] is what to ask for besides what the game requires, as
-## [method connect_platform] takes it.
+## with the code to show for Twitch or YouTube. Signing in to the same platform again ends
+## this call as cancelled. With the Tentacle app, which has its own sign-in, it returns at
+## once as an error. [param permissions] is what to ask for besides what the game requires,
+## as [method connect_platform] takes it.
 func sign_in(
 	platform: TclStreamPlatform.Value,
 	open_browser: bool = true,
@@ -138,7 +138,7 @@ func sign_in(
 	permissions: Array[TclPlatformPermission.Value] = [],
 ) -> TclPlatformConnectionResult:
 	if not embedded:
-		return _ended_as(platform, TclPlatformConnectionOutcome.Value.ERROR, "Twitch and Kick connect through the Tentacle app")
+		return _ended_as(platform, TclPlatformConnectionOutcome.Value.ERROR, "Twitch, Kick, and YouTube connect through the Tentacle app")
 	var replaced: _SignIn = _sign_ins.get(platform, null)
 	var pending := _SignIn.new()
 	pending.open_browser = open_browser
@@ -302,7 +302,7 @@ func handle_permission_needed(data: Dictionary) -> void:
 static func permission_needed_message(needed: TclPlatformPermissionNeeded) -> String:
 	# Tentacle's core and the other plugins word it the same way.
 	var names := PackedStringArray(needed.permission_names)
-	var platform := "Kick" if needed.platform == TclStreamPlatform.Value.KICK else "Twitch"
+	var platform := TclConnectionsWidgetRow.platform_name(needed.platform)
 	if names.is_empty():
 		return "%s needs a %s permission this account hasn't allowed." % [needed.request, platform]
 	var which := "one of them" if names.size() > 1 else "it"

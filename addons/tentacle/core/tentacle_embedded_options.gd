@@ -26,13 +26,20 @@ var kick_client_id: String = ""
 ## secret, which finishes and renews Kick sign-ins. Empty uses Tentacle's.
 var kick_sign_in_server_url: String = ""
 
+## The client ID of a Google app to sign in to YouTube with. Tentacle has no Google app of
+## its own, so YouTube signs in only with this and [member youtube_client_secret]; one
+## without the other refuses YouTube sign-ins.
+var youtube_client_id: String = ""
+
+## The client secret of the Google app [member youtube_client_id] names.
+var youtube_client_secret: String = ""
+
 ## The text of each config file the game ships, as the Tentacle app exports them,
 ## applied when the core starts.
 var config_files: PackedStringArray = PackedStringArray()
 
-## Whether the four permission lists below decide what a sign-in may ask for. Off, a
-## sign-in may ask for everything Tentacle can use, with the player choosing what to turn
-## off.
+## Whether the permission lists below decide what a sign-in may ask for. Off, a sign-in
+## may ask for everything Tentacle can use, with the player choosing what to turn off.
 var custom_permissions: bool = false
 
 ## What every Twitch sign-in asks for besides chat, which is always asked for, when
@@ -51,6 +58,14 @@ var kick_required_permissions: Array[TclPlatformPermission.Value] = []
 ## [member custom_permissions] is on.
 var kick_optional_permissions: Array[TclPlatformPermission.Value] = []
 
+## What every YouTube sign-in asks for besides chat, which is always asked for, when
+## [member custom_permissions] is on.
+var youtube_required_permissions: Array[TclPlatformPermission.Value] = []
+
+## What a YouTube sign-in may also ask for, unless the player turns it off, when
+## [member custom_permissions] is on.
+var youtube_optional_permissions: Array[TclPlatformPermission.Value] = []
+
 
 ## These options as the core's configuration: a JSON object, leaving out what is empty.
 func to_config_json() -> String:
@@ -63,12 +78,17 @@ func to_config_json() -> String:
 		config["kickClientId"] = kick_client_id
 	if not kick_sign_in_server_url.is_empty():
 		config["kickSignInServerUrl"] = kick_sign_in_server_url
+	if not youtube_client_id.is_empty():
+		config["youtubeClientId"] = youtube_client_id
+	if not youtube_client_secret.is_empty():
+		config["youtubeClientSecret"] = youtube_client_secret
 	# Always present, so the shape the core reads never depends on the project.
 	config["configFiles"] = Array(config_files)
 	if custom_permissions:
 		config["permissions"] = {
 			"twitch": {"required": _ids(twitch_required_permissions), "optional": _ids(twitch_optional_permissions)},
 			"kick": {"required": _ids(kick_required_permissions), "optional": _ids(kick_optional_permissions)},
+			"youtube": {"required": _ids(youtube_required_permissions), "optional": _ids(youtube_optional_permissions)},
 		}
 	return JSON.stringify(config)
 

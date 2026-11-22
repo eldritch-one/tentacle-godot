@@ -5,7 +5,7 @@
 class_name TclStreamEvent_Anywhere_Donation
 extends TclStreamEventAnywhereBase
 
-## Cross-platform "Anywhere" view of Donation events. Carries the $-prefixed normalized fields shared between Twitch and Kick variants.
+## Cross-platform "Anywhere" view of Donation events. Carries the $-prefixed normalized fields shared by every platform's variants.
 
 
 ## JSON key [code]$donorUserId[/code]. Either [code]null[/code] or a string; GDScript has no nullable form for that type.
@@ -68,3 +68,21 @@ func get_twitch_event() -> TclStreamEvent_Twitch_Cheer:
 	if _retained_payload.is_empty():
 		return null
 	return TclStreamEvent_Twitch_Cheer.parse(_retained_payload)
+
+
+## This event's kick form, or [code]null[/code] when it came from elsewhere.
+func get_kick_event() -> TclStreamEvent_Kick_KicksGifted:
+	if platform != TclStreamPlatform.Value.KICK:
+		return null
+	if _retained_payload.is_empty():
+		return null
+	return TclStreamEvent_Kick_KicksGifted.parse(_retained_payload)
+
+
+## This event's youtube form, or [code]null[/code] when it came from elsewhere.
+func get_youtube_event() -> TclStreamEvent_YouTube_Base:
+	if platform != TclStreamPlatform.Value.YOUTUBE:
+		return null
+	if _retained_payload.is_empty():
+		return null
+	return TclStreamEvent_YouTube_Base.parse(_retained_payload)

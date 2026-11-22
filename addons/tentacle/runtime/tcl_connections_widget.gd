@@ -5,12 +5,16 @@ extends VBoxContainer
 ## A ready-made sign-in screen for Embedded mode: one row per platform, with its status
 ## and a button to connect, disconnect, or sign in again.
 ##
-## Put one in a menu scene and the player can connect their Twitch or Kick channel with
-## no code of yours. While signing in, it opens the sign-in page in the player's browser,
-## shows Twitch's code and how long it has left, and offers to open the page again or
-## cancel; afterwards it says why a sign-in that did not connect failed. In Paired mode it
-## shows one line saying the Tentacle app connects the platforms instead, and it moves
-## between the two when the game switches modes.
+## Put one in a menu scene and the player can connect their Twitch, Kick, or YouTube
+## channel with no code of yours. While signing in, it opens the sign-in page in the
+## player's browser, shows the page's code (for Twitch and YouTube) and how long it has
+## left, and offers to open the page again or cancel; afterwards it says why a sign-in that
+## did not connect failed. In Paired mode it shows one line saying the Tentacle app connects
+## the platforms instead, and it moves between the two when the game switches modes.
+##
+## YouTube signs in only with your own Google app, so leave it out of [member platforms]
+## unless [member TentacleRuntime.youtube_client_id] and
+## [member TentacleRuntime.youtube_client_secret] are set.
 ##
 ## It takes the look of the project's [Theme] like any other control. For a sign-in
 ## screen of your own, use [TclSignInButton] nodes, or [method Tentacle_Connections.sign_in].
@@ -23,6 +27,7 @@ extends VBoxContainer
 @export var platforms: Array[TclStreamPlatform.Value] = [
 	TclStreamPlatform.Value.TWITCH,
 	TclStreamPlatform.Value.KICK,
+	TclStreamPlatform.Value.YOUTUBE,
 ]
 
 ## Open the sign-in page in the player's browser as soon as signing in needs them. Off,
@@ -100,7 +105,7 @@ func _follow_mode() -> void:
 			_show_row(row, false)
 		if _note == null:
 			_note = Label.new()
-			_note.text = "Twitch and Kick connect through the Tentacle app"
+			_note.text = "Twitch, Kick, and YouTube connect through the Tentacle app"
 			add_child(_note)
 		return
 	if _surface != null:

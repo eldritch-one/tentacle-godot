@@ -20,19 +20,28 @@ extends RefCounted
 ## func _on_raid_ended() -> void:
 ##     print("Thanks for the raid!")
 ## [/codeblock]
+##
+## @deprecated: Removed in 1.4.0. Twitch sends no raid-over event: keep your own flag, set it in [signal TclTwitchPlatformEvents.OnChannelRaid] and clear it when your raid sequence ends.
 
 # Unreal's UTentacle_TwitchExtras, member for member. Tentacle_Twitch owns one and opens
 # the window as a raid arrives, before its OnChannelRaid, as UTentacle_Twitch calls
 # BeginIncomingRaid; that call is C++ only on Unreal, so it is underscored here.
+#
+# Deprecated in 1.3.0 (ELD-425) and removed in 1.4.0 (ELD-426), with Tentacle_Twitch's
+# extras and TentacleTwitchEventRelay's OnIncomingRaidEnded, which carry the same message.
+# It keeps working unchanged until then. Godot warns about none of it, so the addon's own
+# uses need nothing to silence them.
 
 ## Fires when [method end_incoming_raid] closes the incoming raid window. Twitch sends no
 ## event when a raid is over, so your game decides when it is.
+## @deprecated: Removed in 1.4.0. Twitch sends no raid-over event: keep your own flag, set it in [signal TclTwitchPlatformEvents.OnChannelRaid] and clear it when your raid sequence ends.
 signal OnIncomingRaidEnded()
 
 # Unreal's bIsIncomingRaidOngoing is a read-only UPROPERTY rather than a function, so this
 # is a property too.
 ## True from a raid on your channel ([signal TclTwitchPlatformEvents.OnChannelRaid])
 ## until [method end_incoming_raid].
+## @deprecated: Removed in 1.4.0. Twitch sends no raid-over event: keep your own flag, set it in [signal TclTwitchPlatformEvents.OnChannelRaid] and clear it when your raid sequence ends.
 var is_incoming_raid_ongoing: bool:
 	get:
 		return _incoming_raid_ongoing
@@ -46,6 +55,7 @@ var _incoming_raid_ongoing: bool = false
 ##
 ## It closes and announces whether or not a raid was open, so a game can call it
 ## whenever its raid sequence is done.
+## @deprecated: Removed in 1.4.0. Twitch sends no raid-over event: keep your own flag, set it in [signal TclTwitchPlatformEvents.OnChannelRaid] and clear it when your raid sequence ends.
 func end_incoming_raid() -> void:
 	_incoming_raid_ongoing = false
 	OnIncomingRaidEnded.emit()

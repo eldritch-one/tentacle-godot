@@ -15,6 +15,8 @@ enum Value {
 	TWITCH,
 	## Wire value [code]"kick"[/code].
 	KICK,
+	## Wire value [code]"youtube"[/code].
+	YOUTUBE,
 }
 
 
@@ -29,6 +31,8 @@ static func from_wire(wire: String) -> Value:
 			return Value.TWITCH
 		"kick":
 			return Value.KICK
+		"youtube":
+			return Value.YOUTUBE
 	return Value.TWITCH
 
 
@@ -41,6 +45,8 @@ static func is_known(wire: String) -> bool:
 			return true
 		"kick":
 			return true
+		"youtube":
+			return true
 	return false
 
 
@@ -51,4 +57,6 @@ static func to_wire(value: Value) -> String:
 			return "twitch"
 		Value.KICK:
 			return "kick"
+		Value.YOUTUBE:
+			return "youtube"
 	return "twitch"

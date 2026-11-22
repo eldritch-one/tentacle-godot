@@ -64,6 +64,14 @@ const KICK_CLIENT_ID: String = "tentacle/embedded/kick_client_id"
 ## secret. Empty uses Tentacle's.
 const KICK_SIGN_IN_SERVER_URL: String = "tentacle/embedded/kick_sign_in_server_url"
 
+## In Embedded mode, your own Google app's client ID, set with
+## [constant YOUTUBE_CLIENT_SECRET]. YouTube signs in only with your own app.
+const YOUTUBE_CLIENT_ID: String = "tentacle/embedded/youtube_client_id"
+
+## In Embedded mode, your own Google app's client secret, set with
+## [constant YOUTUBE_CLIENT_ID].
+const YOUTUBE_CLIENT_SECRET: String = "tentacle/embedded/youtube_client_secret"
+
 ## In Embedded mode, the folder the game's config files are read from.
 const CONFIG_DIRECTORY: String = "tentacle/embedded/config_directory"
 
@@ -73,7 +81,7 @@ const CONFIG_DIRECTORY: String = "tentacle/embedded/config_directory"
 ## [TentacleExportPlugin]).
 const INCLUDE_CORE_IN_PAIRED_BUILDS: String = "tentacle/embedded/include_core_in_paired_builds"
 
-## In Embedded mode, ask only for the permissions in the four lists below.
+## In Embedded mode, ask only for the permissions in the lists below.
 const CUSTOM_PERMISSIONS: String = "tentacle/embedded/custom_permissions"
 
 ## What every Twitch sign-in asks for besides chat, with custom permissions on.
@@ -87,6 +95,12 @@ const KICK_REQUIRED_PERMISSIONS: String = "tentacle/embedded/kick_required_permi
 
 ## What a Kick sign-in may also ask for, with custom permissions on.
 const KICK_OPTIONAL_PERMISSIONS: String = "tentacle/embedded/kick_optional_permissions"
+
+## What every YouTube sign-in asks for besides chat, with custom permissions on.
+const YOUTUBE_REQUIRED_PERMISSIONS: String = "tentacle/embedded/youtube_required_permissions"
+
+## What a YouTube sign-in may also ask for, with custom permissions on.
+const YOUTUBE_OPTIONAL_PERMISSIONS: String = "tentacle/embedded/youtube_optional_permissions"
 
 # Loaded by path rather than named, for the same reason the runtime is typed as Node below.
 const _PERMISSION_SCRIPT: String = "res://addons/tentacle/generated/tcl_platform_permission.gd"
@@ -135,6 +149,8 @@ static func definitions() -> Array[Setting]:
 		Setting.make(TWITCH_CLIENT_ID, "twitch_client_id", TYPE_STRING, ""),
 		Setting.make(KICK_CLIENT_ID, "kick_client_id", TYPE_STRING, ""),
 		Setting.make(KICK_SIGN_IN_SERVER_URL, "kick_sign_in_server_url", TYPE_STRING, ""),
+		Setting.make(YOUTUBE_CLIENT_ID, "youtube_client_id", TYPE_STRING, ""),
+		Setting.make(YOUTUBE_CLIENT_SECRET, "youtube_client_secret", TYPE_STRING, ""),
 		Setting.make(
 			CONFIG_DIRECTORY, "config_directory", TYPE_STRING, "res://tentacle",
 			PROPERTY_HINT_DIR,
@@ -144,6 +160,8 @@ static func definitions() -> Array[Setting]:
 		_permissions(TWITCH_OPTIONAL_PERMISSIONS, "twitch_optional_permissions"),
 		_permissions(KICK_REQUIRED_PERMISSIONS, "kick_required_permissions"),
 		_permissions(KICK_OPTIONAL_PERMISSIONS, "kick_optional_permissions"),
+		_permissions(YOUTUBE_REQUIRED_PERMISSIONS, "youtube_required_permissions"),
+		_permissions(YOUTUBE_OPTIONAL_PERMISSIONS, "youtube_optional_permissions"),
 	]
 
 

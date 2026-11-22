@@ -5,7 +5,7 @@
 class_name TclKickSimpleUser
 extends RefCounted
 
-## Simplified Kick user from redemption events
+## Simplified Kick user from redemption and Kicks gifted events
 ## (different shape from standard event user, no $platform).
 
 

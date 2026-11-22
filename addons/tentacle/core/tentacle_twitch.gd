@@ -31,7 +31,8 @@ extends TclTwitchPlatformEvents
 ## [signal TentacleRuntime.OnStreamEvent] fires first, then the event's own signal here,
 ## then the event's cross-platform signal on the autoload.
 ##
-## What Tentacle adds to Twitch, such as the incoming raid window, is on [member extras].
+## What Tentacle adds to Twitch, such as the incoming raid window, is on [member extras],
+## which is deprecated and removed in 1.4.0.
 
 # Unreal's UTentacle_Twitch: the signal names, their payload types, where a viewer is
 # passed, and the firing order are Unreal's, delegate for delegate. The per-kind signals
@@ -43,8 +44,11 @@ extends TclTwitchPlatformEvents
 # this returns. Unreal's component broadcasts the actor's view itself; here the client
 # does, so this surface holds no reference back to the client that owns it.
 
+# Deprecated with Tentacle_TwitchExtras (ELD-425), whose message it repeats, and removed
+# in 1.4.0 (ELD-426), after which Tentacle adds nothing to Twitch's surface.
 ## What Tentacle adds to Twitch: things Twitch itself does not have, such as the incoming
 ## raid window.
+## @deprecated: Removed in 1.4.0. Twitch sends no raid-over event: keep your own flag, set it in [signal TclTwitchPlatformEvents.OnChannelRaid] and clear it when your raid sequence ends.
 var extras: Tentacle_TwitchExtras:
 	get:
 		return _extras

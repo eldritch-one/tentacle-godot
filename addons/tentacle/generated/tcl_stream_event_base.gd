@@ -5,7 +5,7 @@
 class_name TclStreamEventBase
 extends RefCounted
 
-## Base fields shared by all stream events (Twitch and Kick).
+## Base fields shared by all stream events (every platform).
 
 
 ## JSON key [code]$createdAt[/code].
@@ -46,6 +46,8 @@ static func parse(json: Variant) -> TclStreamEventBase:
 			return TclStreamEvent_Twitch_Base.parse(json)
 		"kick":
 			return TclStreamEvent_Kick_Base.parse(json)
+		"youtube":
+			return TclStreamEvent_YouTube_Base.parse(json)
 
 	var out := TclStreamEventBase.new()
 	out._retained_payload = object

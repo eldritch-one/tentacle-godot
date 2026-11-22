@@ -15,15 +15,14 @@ extends Node
 ##     Tentacle.viewers.OnViewerAdded.connect(_on_viewer)
 ## [/codeblock]
 ##
-## Stream events live in three places, and where a signal lives says which platform it
-## is for. The autoload itself carries what works across platforms, in Tentacle's own
-## words: [signal OnChatMessage] and [signal OnChatCommand] for chat on Twitch or Kick,
-## [signal OnFollow] for a follow on either, [signal OnChatJoin], the catch-all
+## Where a stream signal lives says which platform it is for. The autoload itself carries
+## what works across platforms, in Tentacle's own words: [signal OnChatMessage] and [signal OnChatCommand] for chat on any platform,
+## [signal OnDonation] for a donation on any platform, [signal OnChatJoin], the catch-all
 ## [signal OnStreamEvent], and [method send_chat_message] to every connected platform.
-## [member twitch] and [member kick] carry each platform's own events, one signal per
-## kind named as that platform's documentation names it, and the calls that address that
-## platform alone. For one event, [signal OnStreamEvent] fires first, then the event's own
-## signal on its platform, then the cross-platform signal here.
+## [member twitch], [member kick], and [member youtube] carry each platform's own events,
+## one signal per kind named as that platform's documentation names it, and the calls that
+## address that platform alone. For one event, [signal OnStreamEvent] fires first, then the
+## event's own signal on its platform, then the cross-platform signal here.
 ##
 ## As an autoload it outlives every scene, so changing scenes never drops the
 ## connection or resets the viewer cache, and it keeps running while the game is
@@ -79,10 +78,10 @@ signal OnStreamEvent(event: TclStreamEventBase, viewer: TclViewer)
 ## Permission required on Twitch: "Who's in chat"
 signal OnChatJoin(viewer: TclViewer)
 
-## A chat message that is **not** a command, on either platform.
+## A chat message that is **not** a command, on any platform.
 signal OnChatMessage(chat_message: TclStreamEvent_Anywhere_ChatMessage, viewer: TclViewer)
 
-## A chat message the app classified as a command, on either platform.
+## A chat message the app classified as a command, on any platform.
 ##
 ## A command does **not** also raise [signal OnChatMessage], so a game can listen to one
 ## without filtering the other back out. A message can raise neither: one that fires a
@@ -98,36 +97,36 @@ signal OnChatMessageWithEmojis(chat_message: TclStreamEvent_Anywhere_ChatMessage
 ## [signal OnChatCommand].
 signal OnChatMessageWithEmotes(chat_message: TclStreamEvent_Anywhere_ChatMessage, viewer: TclViewer)
 
-## A viewer was banned or timed out, on either platform.
+## A viewer was banned or timed out, on any platform.
 ## Permission required on Twitch: "Bans and timeouts"
 signal OnBan(event: TclStreamEvent_Anywhere_Ban, viewer: TclViewer)
 
-## The channel's title, category, or similar changed, on either platform.
+## The channel's title, category, or similar changed, on Twitch or Kick.
 ##
 ## Carries **no viewer**: it describes the channel, not a person.
 signal OnChannelUpdate(event: TclStreamEvent_Anywhere_ChannelUpdate)
 
-## A donation, on either platform: a Twitch cheer, for one.
+## A donation, on any platform: a Twitch cheer, or a YouTube Super Chat or Super Sticker.
 ## Permission required on Twitch: "Bits"
 signal OnDonation(event: TclStreamEvent_Anywhere_Donation, viewer: TclViewer)
 
-## A new follower, on either platform.
+## A new follower, on Twitch or Kick.
 ## Permission required on Twitch: "Follows"
 signal OnFollow(event: TclStreamEvent_Anywhere_Follow, viewer: TclViewer)
 
-## A channel-points or reward redemption, on either platform.
+## A channel-points or reward redemption, on Twitch or Kick.
 ## Permissions required on Twitch: "Channel Points redemptions" or "Channel Points rewards"
 signal OnRedemption(event: TclStreamEvent_Anywhere_Redemption, viewer: TclViewer)
 
-## A new subscription, on either platform.
+## A new subscription, or a new member on YouTube, on any platform.
 ## Permission required on Twitch: "Subscriptions"
 signal OnSubscription(event: TclStreamEvent_Anywhere_Subscription, viewer: TclViewer)
 
-## A gifted subscription, on either platform.
+## A gifted subscription, or gifted memberships on YouTube, on any platform.
 ## Permission required on Twitch: "Subscriptions"
 signal OnSubscriptionGift(event: TclStreamEvent_Anywhere_SubscriptionGift, viewer: TclViewer)
 
-## A renewed subscription, on either platform.
+## A renewed subscription, or a membership milestone on YouTube, on any platform.
 ## Permission required on Twitch: "Subscriptions"
 signal OnSubscriptionRenewal(event: TclStreamEvent_Anywhere_SubscriptionRenewal, viewer: TclViewer)
 
@@ -135,7 +134,7 @@ signal OnSubscriptionRenewal(event: TclStreamEvent_Anywhere_SubscriptionRenewal,
 
 ## Twitch on its own: its events, one signal per kind, and the calls that address
 ## Twitch alone, each named as Twitch's own documentation names it. What Tentacle adds
-## to Twitch is on its [member Tentacle_Twitch.extras].
+## to Twitch is on its [member Tentacle_Twitch.extras], which is deprecated.
 var twitch: Tentacle_Twitch:
 	get:
 		return _client.twitch
@@ -145,6 +144,12 @@ var twitch: Tentacle_Twitch:
 var kick: Tentacle_Kick:
 	get:
 		return _client.kick
+
+## YouTube on its own: its events, one signal per kind, and the call that addresses YouTube
+## alone, each named as YouTube's own documentation names it.
+var youtube: Tentacle_YouTube:
+	get:
+		return _client.youtube
 
 ## Controls this game puts in Tentacle's custom-controls panel.
 var custom_controls: Tentacle_CustomControls:
@@ -215,6 +220,21 @@ var is_session_connected: bool:
 var is_embedded: bool:
 	get:
 		return TclTentacleMode.resolves_with_choice(editor_mode, build_mode, OS.has_feature("editor"), _command_line_choice())
+
+## Whether what Tentacle keeps, such as sign-ins, viewers, and their values, is saved, as
+## Tentacle said when the last session opened. Not reported until a session opens, and kept
+## when the session closes, until the next one opens. [signal OnDataStatusChanged] follows
+## it.
+var data_status: TclDataStatus:
+	get:
+		return _client.data_status
+
+## True when Tentacle said nothing it keeps is saved this session, because it couldn't use
+## its data folder or has none: [member data_status] says why, and its
+## [member TclDataStatus.message] says what to do. False until a session opens.
+var is_data_temporary: bool:
+	get:
+		return _client.is_data_temporary
 
 ## The server-assigned session id. Empty while not connected.
 var session_id: String:
@@ -348,6 +368,25 @@ var endpoints: TentacleEndpoints:
 		kick_sign_in_server_url = value
 		_assigned[&"kick_sign_in_server_url"] = true
 
+## In Embedded mode, the client ID of your own Google app to sign players in to YouTube with.
+## Tentacle has no Google app of its own, so YouTube signs in only with yours: set
+## [member youtube_client_secret] too, since one without the other refuses YouTube sign-ins.
+## The autoload reads this from the [code]tentacle/embedded/youtube_client_id[/code] Project
+## Setting.
+@export var youtube_client_id: String = "":
+	set(value):
+		youtube_client_id = value
+		_assigned[&"youtube_client_id"] = true
+
+## In Embedded mode, the client secret of the Google app [member youtube_client_id] names.
+## Google treats it as public for this kind of app, so it ships in the game like the client
+## ID. The autoload reads this from the [code]tentacle/embedded/youtube_client_secret[/code]
+## Project Setting.
+@export var youtube_client_secret: String = "":
+	set(value):
+		youtube_client_secret = value
+		_assigned[&"youtube_client_secret"] = true
+
 ## In Embedded mode, the folder the game's config files are read from: the timers, custom
 ## events, viewer properties, and bot commands the Tentacle app's Data > Export writes
 ## there. Every [code].json[/code] file in it is applied each time Tentacle starts: what the
@@ -360,9 +399,9 @@ var endpoints: TentacleEndpoints:
 		config_directory = value
 		_assigned[&"config_directory"] = true
 
-## In Embedded mode, ask Twitch and Kick only for the permissions in the four lists below,
-## rather than for everything Tentacle can use, with the player choosing what to turn
-## off. Chat is always asked for. The autoload reads this from the
+## In Embedded mode, ask each platform only for the permissions in the lists below, rather
+## than for everything Tentacle can use, with the player choosing what to turn off. Chat is
+## always asked for. The autoload reads this from the
 ## [code]tentacle/embedded/custom_permissions[/code] Project Setting.
 @export var custom_permissions: bool = false:
 	set(value):
@@ -400,6 +439,22 @@ var endpoints: TentacleEndpoints:
 	set(value):
 		kick_optional_permissions = value
 		_assigned[&"kick_optional_permissions"] = true
+
+## What every YouTube sign-in asks for besides chat, when [member custom_permissions] is on.
+## The autoload reads this from the
+## [code]tentacle/embedded/youtube_required_permissions[/code] Project Setting.
+@export var youtube_required_permissions: Array[TclPlatformPermission.Value] = []:
+	set(value):
+		youtube_required_permissions = value
+		_assigned[&"youtube_required_permissions"] = true
+
+## What a YouTube sign-in may also ask for, unless the player turns it off, when
+## [member custom_permissions] is on. The autoload reads this from the
+## [code]tentacle/embedded/youtube_optional_permissions[/code] Project Setting.
+@export var youtube_optional_permissions: Array[TclPlatformPermission.Value] = []:
+	set(value):
+		youtube_optional_permissions = value
+		_assigned[&"youtube_optional_permissions"] = true
 
 ## Seconds before the first retry.
 @export_range(0.25, 60.0, 0.05, "or_greater", "suffix:s") var reconnect_initial_delay: float = 1.0:
@@ -441,6 +496,12 @@ signal OnConnectionStatusChanged(status: TclConnectionStatus.Value)
 ## A session opened and carries this id. A reconnect brings a new one.
 signal OnSessionOpened(session_id: String)
 
+## Whether what Tentacle keeps is saved changed, as a session opened: [param data_status] is
+## the new [member data_status]. Raised only when it differs from the one before, so a
+## reconnect that changes nothing raises nothing. It's raised before
+## [signal OnConnectionStatusChanged] says the session is connected.
+signal OnDataStatusChanged(data_status: TclDataStatus)
+
 ## The running instance, for code that cannot reach the autoload by name.
 ##
 ## The autoload is called [code]Tentacle[/code] by default, but a user may rename it,
@@ -454,7 +515,7 @@ static var _singleton: TentacleRuntime = null
 var _displaced: TentacleRuntime = null
 
 var _client: TentacleClient = null
-## Raises the client's stream signals as this node's own.
+## Raises the client's stream signals and [signal OnDataStatusChanged] as this node's own.
 var _client_signals: TentacleSignalForwarder = null
 ## Warns about this node's cross-platform signals the Twitch account keeps quiet.
 var _quiet_events: TentacleQuietEvents = TentacleQuietEvents.new()
@@ -596,9 +657,11 @@ func disconnect_session() -> void:
 ## Checked here rather than left for the app to reject: an empty message and one over
 ## [constant CHAT_MESSAGE_MAX_LENGTH] are refused with a log line. Returns false when the
 ## message was refused. Not being connected is not a refusal: the message is accepted and
-## goes nowhere. [method Tentacle_Twitch.send_chat_message] and
-## [method Tentacle_Kick.post_chat_message] send on one platform alone, with that
-## platform's own options.
+## goes nowhere. YouTube's own limit is shorter
+## ([constant Tentacle_YouTube.CHAT_MESSAGE_MAX_LENGTH]), so a longer message reaches every
+## other connected platform but not YouTube. [method Tentacle_Twitch.send_chat_message],
+## [method Tentacle_Kick.post_chat_message], and [method Tentacle_YouTube.send_chat_message]
+## send on one platform alone, with that platform's own options.
 func send_chat_message(message: String, is_bot: bool = false) -> bool:
 	return _client.send_chat_message(message, is_bot)
 
@@ -688,8 +751,8 @@ func _apply_connection_password() -> void:
 		_http.connection_password = connection_password
 
 
-## The core's settings, from this node's: the data folder (made if missing), the Twitch
-## and Kick apps, and the text of each config file in the config folder.
+## The core's settings, from this node's: the data folder (made if missing), the Twitch,
+## Kick, and Google apps, and the text of each config file in the config folder.
 func _build_embedded_options() -> TentacleEmbeddedOptions:
 	var options := TentacleEmbeddedOptions.new()
 	var folder := embedded_data_directory.strip_edges()
@@ -707,6 +770,8 @@ func _build_embedded_options() -> TentacleEmbeddedOptions:
 	options.twitch_client_id = twitch_client_id.strip_edges()
 	options.kick_client_id = kick_client_id.strip_edges()
 	options.kick_sign_in_server_url = kick_sign_in_server_url.strip_edges()
+	options.youtube_client_id = youtube_client_id.strip_edges()
+	options.youtube_client_secret = youtube_client_secret.strip_edges()
 	var configs := config_directory.strip_edges()
 	options.config_files = TclConfigFiles.read(DEFAULT_CONFIG_DIRECTORY if configs.is_empty() else configs)
 	options.custom_permissions = custom_permissions
@@ -714,6 +779,8 @@ func _build_embedded_options() -> TentacleEmbeddedOptions:
 	options.twitch_optional_permissions = twitch_optional_permissions
 	options.kick_required_permissions = kick_required_permissions
 	options.kick_optional_permissions = kick_optional_permissions
+	options.youtube_required_permissions = youtube_required_permissions
+	options.youtube_optional_permissions = youtube_optional_permissions
 	return options
 
 

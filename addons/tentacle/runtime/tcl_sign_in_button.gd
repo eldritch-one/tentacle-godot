@@ -9,7 +9,7 @@ extends Button
 ## sign-in page, Cancel abandons a sign-in in progress, and Disconnect signs the account
 ## out. It shows the label as its text, unless [member set_label] is off, and is
 ## disabled while it cannot be pressed. [signal OnSignInStateChanged] hands you the whole
-## state, the status line and Twitch's code included, to show wherever you like.
+## state, the status line and the sign-in code included, to show wherever you like.
 ##
 ## Only Tentacle embedded in the game signs players in; with the Tentacle app the button
 ## stays disabled. For a button of your own, use

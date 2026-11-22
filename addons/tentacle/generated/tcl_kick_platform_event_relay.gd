@@ -36,6 +36,10 @@ signal OnChannelSubscriptionRenewal(event: TclStreamEvent_Kick_ChannelSubscripti
 ## Relays [signal TclKickPlatformEvents.OnChatMessage]. Carries the viewer the event concerns.
 signal OnChatMessage(event: TclStreamEvent_Kick_ChatMessage, viewer: TclViewer)
 
+## Kick Kicks gifted event (a viewer sent the streamer Kicks, Kick's own currency).
+## Relays [signal TclKickPlatformEvents.OnKicksGifted]. Carries the viewer the event concerns.
+signal OnKicksGifted(event: TclStreamEvent_Kick_KicksGifted, viewer: TclViewer)
+
 ## Kick livestream metadata updated event.
 ## Relays [signal TclKickPlatformEvents.OnLivestreamMetadataUpdated]. Carries no viewer; anyone the event names is on the event itself.
 signal OnLivestreamMetadataUpdated(event: TclStreamEvent_Kick_LivestreamMetadataUpdated)

@@ -14,15 +14,15 @@ var platform: TclStreamPlatform.Value = TclStreamPlatform.Value.TWITCH
 var stage: TclSignInStage.Value = TclSignInStage.Value.WAITING
 ## What the button says: Connect, Cancel, Disconnect, or Sign in again.
 var label: String = "Connect"
-## The platform's name: Twitch or Kick.
+## The platform's name: Twitch, Kick, or YouTube.
 var title: String = ""
 ## Where the platform stands, in a few words, such as "Connected as Streamer".
 var status: String = ""
-## A second line, or empty: Twitch's code and the time left while signing in, why the
-## last sign-in failed, or that signing in again allows newer features.
+## A second line, or empty: the code and the time left while signing in to Twitch or
+## YouTube, why the last sign-in failed, or that signing in again allows newer features.
 var detail: String = ""
-## While signing in to Twitch, the code to show the player in case the page asks for it.
-## Empty otherwise.
+## While signing in to Twitch or YouTube, the code to show the player, since the page asks
+## for it. Empty otherwise.
 var user_code: String = ""
 ## While signing in, the sign-in page. Empty otherwise.
 var url: String = ""

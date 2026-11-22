@@ -10,7 +10,8 @@ extends TclKickPlatformEventRelay
 ## [signal TclKickPlatformEventRelay.OnChatMessage], and the rest - under the same names
 ## and with the same typed parameters as on [Tentacle_Kick], so a handler written for one
 ## works for the other. [TentacleEventRelay] relays the autoload's own signals, the chat
-## split and the catch-all among them, and [TentacleTwitchEventRelay] Twitch's.
+## split and the catch-all among them, and [TentacleTwitchEventRelay] and
+## [TentacleYouTubeEventRelay] Twitch's and YouTube's.
 ##
 ## The relay listens while it is in the tree and lets go when it leaves, so there is
 ## nothing to disconnect by hand. Several may coexist.

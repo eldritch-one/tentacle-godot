@@ -14,7 +14,8 @@ var _allowed_key := ""
 ## permissions table, such as [constant TclTwitchPlatformEvents.EVENT_PERMISSIONS]) that
 ## has a listener, and needs a permission [param connection]'s account has allowed none
 ## of. [param prefix] says where the signals are reached ([code]Tentacle.twitch.[/code]),
-## and a cross-platform signal is quiet for Twitch alone, since Kick's side needs none.
+## and a cross-platform signal is quiet for Twitch alone, since the other platforms' sides
+## need none.
 func check(connection: TclPlatformConnection, source: Object, table: Dictionary, prefix: String, cross_platform: bool) -> void:
 	if connection == null or connection.platform != TclStreamPlatform.Value.TWITCH:
 		return

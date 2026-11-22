@@ -143,5 +143,5 @@ func _describe() -> TclSignInState:
 	if _prompt != null and _seconds_left <= 0.0:
 		# Ran out here; the core's result says so shortly.
 		_prompt = null
-	var note := "" if _connections.embedded else "Twitch and Kick connect through the Tentacle app"
+	var note := "" if _connections.embedded else "Twitch, Kick, and YouTube connect through the Tentacle app"
 	return TclSignInState.describe(platform, note, _connections.get_connection(platform), _prompt, _seconds_left, _result)

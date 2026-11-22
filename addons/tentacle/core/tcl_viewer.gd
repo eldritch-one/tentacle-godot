@@ -32,7 +32,8 @@ var viewer_id: String:
 	get:
 		return data.id if data != null else ""
 
-## The login name: Twitch's, else Kick's, else a placeholder built from the id.
+## The login name: Twitch's, else Kick's, else YouTube's display name, else a placeholder
+## built from the id.
 var user_name: String:
 	get:
 		if data == null:
@@ -41,6 +42,8 @@ var user_name: String:
 			return data.twitch.name
 		if data.kick != null and not data.kick.username.is_empty():
 			return data.kick.username
+		if data.youtube != null and not data.youtube.display_name.is_empty():
+			return data.youtube.display_name
 		# Something readable rather than an empty label: a game putting this above
 		# a spawned character should never show a blank nameplate.
 		return "Viewer " + data.id
@@ -102,6 +105,11 @@ var twitch: TclViewerTwitch:
 var kick: TclViewerKick:
 	get:
 		return data.kick if data != null else null
+
+## The raw YouTube profile, or null when this viewer has none.
+var youtube: TclViewerYouTube:
+	get:
+		return data.youtube if data != null else null
 
 ## The viewer's standing in the streamer's Twitch channel, as Tentacle last learned it from
 ## Twitch: roles, subscription, follow, ban, and bits. Null when they have no Twitch profile,
@@ -198,7 +206,24 @@ var is_subscriber_kick: bool:
 	get:
 		return TentacleBadges.any_kick(badges_kick, TentacleBadges.KICK_SUBSCRIBER)
 
-## Whether the viewer is the broadcaster on any platform.
+## Whether YouTube has verified the viewer's channel.
+var is_verified_youtube: bool:
+	get:
+		return youtube != null and youtube.is_verified
+
+## Whether the viewer moderates the streamer's YouTube chat, as their newest message there
+## showed. False until they chat.
+var is_moderator_youtube: bool:
+	get:
+		return youtube != null and youtube.is_chat_moderator
+
+## Whether the viewer is a member of the streamer's YouTube channel, as their newest message
+## there showed. False until they chat.
+var is_subscriber_youtube: bool:
+	get:
+		return youtube != null and youtube.is_chat_sponsor
+
+## Whether the viewer is the broadcaster on Twitch or Kick.
 var is_broadcaster: bool:
 	get:
 		return is_broadcaster_twitch or is_broadcaster_kick
@@ -207,19 +232,20 @@ var is_broadcaster: bool:
 ## not a moderator; ask [member is_broadcaster] as well.
 var is_moderator: bool:
 	get:
-		return is_moderator_twitch or is_moderator_kick
+		return is_moderator_twitch or is_moderator_kick or is_moderator_youtube
 
-## Whether the viewer is a VIP on any platform.
+## Whether the viewer is a VIP on Twitch or Kick.
 var is_vip: bool:
 	get:
 		return is_vip_twitch or is_vip_kick
 
-## Whether the viewer subscribes to the streamer on any platform.
+## Whether the viewer subscribes to the streamer on any platform, a member of their YouTube
+## channel included.
 var is_subscriber: bool:
 	get:
-		return is_subscriber_twitch or is_subscriber_kick
+		return is_subscriber_twitch or is_subscriber_kick or is_subscriber_youtube
 
-## The colour used when neither platform supplied one.
+## The colour used when no platform supplied one.
 const DEFAULT_COLOR_HEX: String = "#FFFFFF"
 
 ## The registry that resolves a property name to its ids. Injected by the cache.
@@ -252,6 +278,33 @@ func has_badge_twitch(set_id: String, case_sensitive: bool = false) -> bool:
 ## [code]sub_gifter[/code]. Ignores case unless asked not to.
 func has_badge_kick(type: String, case_sensitive: bool = false) -> bool:
 	return TentacleBadges.any_kick(badges_kick, [type], case_sensitive)
+
+
+## Whether this viewer has a YouTube profile.
+func has_youtube_data() -> bool:
+	return youtube != null
+
+
+## The viewer's YouTube channel id, or empty when they have no YouTube profile: YouTube names
+## every user by their channel.
+func get_id_youtube() -> String:
+	return youtube.id if youtube != null else ""
+
+
+## The address of the viewer's YouTube channel, or empty when they have no YouTube profile.
+func get_channel_url_youtube() -> String:
+	return youtube.channel_url if youtube != null else ""
+
+
+## The viewer's YouTube display name, or empty when they have no YouTube profile.
+func get_display_name_youtube() -> String:
+	return youtube.display_name if youtube != null else ""
+
+
+## The address of the viewer's YouTube profile image, or empty when they have no YouTube
+## profile.
+func get_profile_image_url_youtube() -> String:
+	return youtube.profile_image_url if youtube != null else ""
 
 
 ## Replaces the payload backing this viewer, folding in its property values.

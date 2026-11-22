@@ -100,7 +100,12 @@ static func describe(
 
 ## The platform's name as a player knows it.
 static func platform_name(platform: TclStreamPlatform.Value) -> String:
-	return "Kick" if platform == TclStreamPlatform.Value.KICK else "Twitch"
+	match platform:
+		TclStreamPlatform.Value.KICK:
+			return "Kick"
+		TclStreamPlatform.Value.YOUTUBE:
+			return "YouTube"
+	return "Twitch"
 
 
 ## [param seconds] as minutes and seconds, rounded up: [code]4:05[/code].

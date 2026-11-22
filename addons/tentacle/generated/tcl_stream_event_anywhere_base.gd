@@ -55,3 +55,8 @@ func is_from_twitch() -> bool:
 ## True when this event came from Kick.
 func is_from_kick() -> bool:
 	return platform == TclStreamPlatform.Value.KICK
+
+
+## True when this event came from YouTube.
+func is_from_youtube() -> bool:
+	return platform == TclStreamPlatform.Value.YOUTUBE

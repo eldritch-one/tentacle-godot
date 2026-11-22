@@ -15,6 +15,8 @@ enum Value {
 	CHANNEL_CHAT_MESSAGE,
 	## Wire value [code]"chat.message.sent"[/code].
 	CHAT_MESSAGE_SENT,
+	## Wire value [code]"textMessageEvent"[/code].
+	TEXT_MESSAGE_EVENT,
 }
 
 
@@ -29,6 +31,8 @@ static func from_wire(wire: String) -> Value:
 			return Value.CHANNEL_CHAT_MESSAGE
 		"chat.message.sent":
 			return Value.CHAT_MESSAGE_SENT
+		"textMessageEvent":
+			return Value.TEXT_MESSAGE_EVENT
 	return Value.CHANNEL_CHAT_MESSAGE
 
 
@@ -41,6 +45,8 @@ static func is_known(wire: String) -> bool:
 			return true
 		"chat.message.sent":
 			return true
+		"textMessageEvent":
+			return true
 	return false
 
 
@@ -51,4 +57,6 @@ static func to_wire(value: Value) -> String:
 			return "channel.chat.message"
 		Value.CHAT_MESSAGE_SENT:
 			return "chat.message.sent"
+		Value.TEXT_MESSAGE_EVENT:
+			return "textMessageEvent"
 	return "channel.chat.message"

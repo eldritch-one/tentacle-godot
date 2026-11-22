@@ -32,9 +32,9 @@ func _on_donation(_event: TclStreamEvent_Anywhere_Donation, viewer: TclViewer) -
     $Fireworks.burst(viewer.color)
 ```
 
-The autoload's own stream signals work across platforms: `OnChatMessage` fires for a chat message on Twitch or Kick. Each platform's own events are on `Tentacle.twitch` and `Tentacle.kick`, with a signal per event kind named as that platform's documentation names it and carrying that kind's type, such as `Tentacle.twitch.OnChannelCheer`, `Tentacle.twitch.OnChannelRaid`, and `Tentacle.kick.OnChannelFollow`, so a handler never casts.
+The autoload's own stream signals work across platforms: `OnChatMessage` fires for a chat message on Twitch, Kick, or YouTube. Each platform's own events are on `Tentacle.twitch`, `Tentacle.kick`, and `Tentacle.youtube`, with a signal per event kind named as that platform's documentation names it and carrying that kind's type, such as `Tentacle.twitch.OnChannelCheer`, `Tentacle.kick.OnChannelFollow`, and `Tentacle.youtube.OnSuperChat`, so a handler never casts.
 
-The other surfaces hang off the autoload too: `custom_controls`, `custom_events`, `viewer_properties`, `viewers`, `obs`, `bot`, and `timers`. To connect signals from the editor's Node dock instead of from code, add a `TentacleEventRelay` node to your scene, plus a `TentacleTwitchEventRelay` or `TentacleKickEventRelay` for a platform's own signals.
+The other surfaces hang off the autoload too: `custom_controls`, `custom_events`, `viewer_properties`, `viewers`, `obs`, `bot`, and `timers`. To connect signals from the editor's Node dock instead of from code, add a `TentacleEventRelay` node to your scene, plus a `TentacleTwitchEventRelay`, `TentacleKickEventRelay`, or `TentacleYouTubeEventRelay` for a platform's own signals.
 
 For a custom control, add a `TclCustomControlComponent_Slider` (or Button, Color, Int, Number, Select, Switch, Text, Vector2, Vector3, Vector4) node to your scene, set its label in the Inspector, and connect `OnValueCommittedFromApp`. Nothing to register, no ids to keep unique.
 

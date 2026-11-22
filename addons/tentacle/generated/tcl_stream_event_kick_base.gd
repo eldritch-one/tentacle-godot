@@ -46,6 +46,8 @@ static func parse(json: Variant) -> TclStreamEvent_Kick_Base:
 			return TclStreamEvent_Kick_LivestreamMetadataUpdated.parse(json)
 		"moderation.banned":
 			return TclStreamEvent_Kick_ModerationBanned.parse(json)
+		"kicks.gifted":
+			return TclStreamEvent_Kick_KicksGifted.parse(json)
 
 	var out := TclStreamEvent_Kick_Base.new()
 	out._retained_payload = object

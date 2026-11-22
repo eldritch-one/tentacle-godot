@@ -2,8 +2,10 @@ class_name TentacleLog
 
 ## The addon's logging, in one place.
 ##
-## Every line starts with [constant PREFIX], and there are three levels.
+## Every line starts with [constant PREFIX], and there are four levels.
 ## [method info] is verbose-only, so a game's output is not full of session chatter.
+## [method notice] always reaches the output, for something worth knowing that is not a
+## problem, such as Tentacle saving nothing because it was started without a data folder.
 ## [method warn] is for something a developer should see but that the game survives,
 ## which is almost everything here: Tentacle being closed, a frame the app and the
 ## addon disagree about, a control value of the wrong shape. [method error] is for a
@@ -16,7 +18,8 @@ class_name TentacleLog
 ##
 ## All members are static; the class is never instantiated.
 
-# The three levels match the Unity core's TentacleLog.
+# info, warn, and error match the Unity core's TentacleLog. notice is the plain line
+# GDScript's print gives, which info cannot be since it is verbose-only.
 
 ## The prefix every line carries, so a user can filter the addon out.
 const PREFIX: String = "Tentacle: "
@@ -25,6 +28,11 @@ const PREFIX: String = "Tentacle: "
 ## Session chatter. Only reaches the output with verbose logging on.
 static func info(message: String) -> void:
 	print_verbose(PREFIX + message)
+
+
+## Something worth knowing that is not a problem. Always reaches the output.
+static func notice(message: String) -> void:
+	print(PREFIX + message)
 
 
 ## Something worth seeing that the game survives.

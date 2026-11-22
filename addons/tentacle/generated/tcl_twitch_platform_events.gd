@@ -78,7 +78,7 @@ const EVENT_PERMISSIONS: Dictionary[String, Dictionary] = {
 }
 
 ## The same for the entry point's cross-platform signals, by name, for what they need on Twitch;
-## Kick's side of each needs none.
+## the other platforms' side of each needs none.
 const CROSS_PLATFORM_EVENT_PERMISSIONS: Dictionary[String, Dictionary] = {
 	"OnChatJoin": {"permissions": ["chatters"], "names": ["Who's in chat"]},
 	"OnChatCommand": {"permissions": ["chat"], "names": ["Chat"]},

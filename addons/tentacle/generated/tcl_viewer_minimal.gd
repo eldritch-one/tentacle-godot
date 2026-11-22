@@ -20,6 +20,9 @@ var kick: TclViewerKick = null
 ## JSON key [code]twitch[/code]. Optional on the wire.
 var twitch: TclViewerTwitch = null
 
+## JSON key [code]youtube[/code]. Optional on the wire.
+var youtube: TclViewerYouTube = null
+
 ## JSON key [code]updatedAt[/code].
 var updated_at: String = ""
 
@@ -38,6 +41,7 @@ static func parse(json: Variant) -> TclViewerMinimal:
 	out.id = TclJson.as_string(TclJson.read_value(object, "id"))
 	out.kick = TclViewerKick.parse(TclJson.read_value(object, "kick"))
 	out.twitch = TclViewerTwitch.parse(TclJson.read_value(object, "twitch"))
+	out.youtube = TclViewerYouTube.parse(TclJson.read_value(object, "youtube"))
 	out.updated_at = TclJson.as_string(TclJson.read_value(object, "updatedAt"))
 	return out
 
@@ -59,5 +63,7 @@ func to_dictionary() -> Dictionary:
 		out["kick"] = TclJson.class_to_dictionary(kick)
 	if twitch != null:
 		out["twitch"] = TclJson.class_to_dictionary(twitch)
+	if youtube != null:
+		out["youtube"] = TclJson.class_to_dictionary(youtube)
 	out["updatedAt"] = updated_at
 	return out
