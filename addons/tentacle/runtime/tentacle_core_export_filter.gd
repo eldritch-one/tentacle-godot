@@ -8,7 +8,9 @@ extends RefCounted
 ## GDExtension: its configuration file, its library, and the license files that go with
 ## the library. To run such an export with [code]--tentacle-mode=embedded[/code], turn on
 ## [code]tentacle/embedded/include_core_in_paired_builds[/code]. The editor keeps loading
-## the extension either way.
+## the extension either way. A web export leaves it out whatever the settings, since a
+## browser can't load it: it carries the core built for web pages instead
+## ([TentacleCoreWebExport]).
 
 # How. Godot's own GDExtension export plugin ships an extension's library when it is
 # handed the extension's .gdextension file, and export plugins are handed each file in

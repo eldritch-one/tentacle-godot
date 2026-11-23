@@ -3,10 +3,13 @@ addons/tentacle_embedded folders, are licensed under the MIT License below,
 except:
 
 - Tentacle's core library: tentacle_godot.dll in addons/tentacle_embedded/bin/,
-  and the same library for any other platform, wherever it is in the addon. It
-  runs Tentacle inside your game in Embedded mode, is also free to use, and
-  comes under the Tentacle Core License in the TENTACLE-CORE-LICENSE.md file in
-  addons/tentacle_embedded/. Any product that carries the library, even an
+  and the same library for any other platform, wherever it is in the addon,
+  including its build for web pages in addons/tentacle_embedded/web/
+  (tentacle_wasm.js, tentacle_wasm_bg.wasm, and the scripts in the snippets
+  folder). It runs Tentacle inside your game in Embedded mode, is also free to
+  use, and comes under the Tentacle Core License in the TENTACLE-CORE-LICENSE.md
+  file in addons/tentacle_embedded/, and in web/ beside the build for web
+  pages. Any product that carries the library, even an
   export that only uses Paired mode, must include that license and the
   THIRD-PARTY-NOTICES.txt file beside it, in its credits, documentation, or as
   text files. If you pass this addon on by itself, other than to people working

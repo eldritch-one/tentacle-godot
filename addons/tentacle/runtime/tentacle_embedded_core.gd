@@ -10,6 +10,9 @@ extends RefCounted
 ## when the game ends. Without the GDExtension, Embedded mode says so in the output and
 ## keeps retrying, and Paired mode is unaffected.
 ##
+## A web export can't load a GDExtension, so there the core is the one built for web
+## pages, which the export puts beside its page ([TentacleBrowserCore]).
+##
 ## All members are static.
 
 # Unreal's FTclEmbeddedCore and Unity's TentacleEmbeddedCore. The GDExtension's classes
@@ -34,9 +37,10 @@ static var _reported: String = ""
 static var _warned_about_options: bool = false
 
 
-## Whether the Tentacle GDExtension is installed, so Embedded mode can run.
+## Whether Embedded mode can run: the Tentacle GDExtension is installed, or this is a web
+## export, which runs the core built for web pages ([TentacleBrowserCore]).
 static func is_available() -> bool:
-	return ClassDB.class_exists(NATIVE_CORE_CLASS)
+	return OS.has_feature("web") or ClassDB.class_exists(NATIVE_CORE_CLASS)
 
 
 ## Whether the core is running.
@@ -68,7 +72,10 @@ static func open_connection(options: TentacleEmbeddedOptions) -> Object:
 			return null
 		_warned_about_options = false
 		var where := options.data_directory if not options.data_directory.is_empty() else "memory"
-		TentacleLog.info("started the embedded Tentacle core %s (data in %s)" % [version(), where])
+		if OS.has_feature("web"):
+			TentacleLog.info("starting the embedded Tentacle core for web pages (data in %s)" % where)
+		else:
+			TentacleLog.info("started the embedded Tentacle core %s (data in %s)" % [version(), where])
 	elif str(native.call("running_config")) != config and not _warned_about_options:
 		_warned_about_options = true
 		TentacleLog.warn(
@@ -107,9 +114,14 @@ static func shutdown() -> void:
 		native.call("stop")
 
 
+## The core: the core built for web pages in a web export, which can't load a
+## GDExtension, and the GDExtension's everywhere else.
 static func _native_core() -> Object:
-	if _native == null and is_available():
-		_native = ClassDB.instantiate(NATIVE_CORE_CLASS)
+	if _native == null:
+		if OS.has_feature("web"):
+			_native = TentacleBrowserCore.new()
+		elif ClassDB.class_exists(NATIVE_CORE_CLASS):
+			_native = ClassDB.instantiate(NATIVE_CORE_CLASS)
 	return _native
 
 

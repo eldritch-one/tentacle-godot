@@ -64,6 +64,18 @@ const DEFAULT_CONFIG_DIRECTORY: String = "res://tentacle"
 # What the session is handed to dial in Embedded mode, which the embedded socket ignores.
 const _EMBEDDED_URL: String = "embedded:tentacle-core"
 
+## What Paired mode reports in a web export, where a web page can't reach the Tentacle
+## app on the player's machine: it can't read the file that says where the app listens.
+const PAIRED_ON_WEB_PROBLEM: String = (
+	"Paired mode can't run in a web export, because a web page can't reach the Tentacle app "
+	+ "on the player's machine. Set the tentacle/connection/build_mode Project Setting to "
+	+ "Embedded, so Tentacle runs inside the page"
+)
+
+# Whether this runs as a web export: set as the node is made, and by the tests.
+var _in_web_export: bool = OS.has_feature("web")
+var _reported_paired_on_web: bool = false
+
 # --- Stream signals, raised from the client as they fire. ---------------------
 
 ## Every stream event, whatever its kind or platform, including kinds and platforms this
@@ -588,7 +600,10 @@ func _ready() -> void:
 	if _is_project_autoload():
 		TentacleProjectSettings.apply_to(self, _assigned)
 
-	_client.connections.open_url = OS.shell_open
+	# A page opens a tab only for a click or key press, and the sign-in page is asked for a
+	# moment after one, so a web export opens it through the page, which waits for the
+	# next one when the browser refuses.
+	_client.connections.open_url = _open_in_page if _in_web_export else OS.shell_open
 	_http = TclHttpClient.new()
 	add_child(_http)
 	_http_rpc = TentacleHttpRpc.new(_http)
@@ -692,10 +707,22 @@ func _resolve_engine_url() -> String:
 		# Never dialled: the embedded socket connects to the core in this process. Not
 		# empty, because an empty URL means there is nothing to connect to yet.
 		return _EMBEDDED_URL
+	if _in_web_export:
+		# Nothing to dial: the session retries quietly, as it does before Tentacle has
+		# ever run, and the developer is told why once.
+		if not _reported_paired_on_web:
+			_reported_paired_on_web = true
+			TentacleLog.warn(PAIRED_ON_WEB_PROBLEM)
+		return ""
 	_endpoints = TentacleEndpoints.resolve(data_directory_override)
 	if _http_rpc != null:
 		_http_rpc.set_base_url(_endpoints.http_base_url)
 	return _endpoints.engine_socket_url
+
+
+## Opens a sign-in page from a web export, through the page.
+func _open_in_page(url: String) -> Error:
+	return TentacleBrowserCore.new().open_url(url)
 
 
 ## Points the session and the procedures where the modes say: at Tentacle's core inside

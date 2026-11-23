@@ -2,14 +2,14 @@
 
 The Tentacle addon for Godot 4.4 and later: `addons/tentacle` and `addons/tentacle_embedded`, as each release ships them on https://www.tentacle.live/download.
 
-Every version is a tag, `v<version>`; this one is `v1.3.0-alpha.1`. `main` is the newest stable version, and `all-releases` holds every version in the order they were published.
+Every version is a tag, `v<version>`; this one is `v1.3.0-alpha.2`. `main` is the newest stable version, and `all-releases` holds every version in the order they were published.
 
 ## Install this version
 
 With gd-plug, in `plug.gd`:
 
 ```gdscript
-plug("https://github.com/eldritch-one/tentacle-godot.git", {"tag": "v1.3.0-alpha.1"})
+plug("https://github.com/eldritch-one/tentacle-godot.git", {"tag": "v1.3.0-alpha.2"})
 ```
 
 then `godot --headless -s plug.gd install`.
@@ -19,8 +19,8 @@ With GodotEnv, in `addons.json` (one entry for each folder):
 ```json
 {
   "addons": {
-    "tentacle": { "url": "https://github.com/eldritch-one/tentacle-godot.git", "checkout": "v1.3.0-alpha.1", "subfolder": "addons/tentacle" },
-    "tentacle_embedded": { "url": "https://github.com/eldritch-one/tentacle-godot.git", "checkout": "v1.3.0-alpha.1", "subfolder": "addons/tentacle_embedded" }
+    "tentacle": { "url": "https://github.com/eldritch-one/tentacle-godot.git", "checkout": "v1.3.0-alpha.2", "subfolder": "addons/tentacle" },
+    "tentacle_embedded": { "url": "https://github.com/eldritch-one/tentacle-godot.git", "checkout": "v1.3.0-alpha.2", "subfolder": "addons/tentacle_embedded" }
   }
 }
 ```
@@ -30,7 +30,7 @@ then `godotenv addons install`.
 With git alone:
 
 ```sh
-git clone --depth 1 --branch v1.3.0-alpha.1 https://github.com/eldritch-one/tentacle-godot.git tentacle-godot
+git clone --depth 1 --branch v1.3.0-alpha.2 https://github.com/eldritch-one/tentacle-godot.git tentacle-godot
 ```
 
 and copy its `addons/tentacle` and `addons/tentacle_embedded` into your project's `addons/`.

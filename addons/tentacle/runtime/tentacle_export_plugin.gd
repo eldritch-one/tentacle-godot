@@ -12,6 +12,10 @@ extends EditorExportPlugin
 ## and in the app bundle's [code]Contents/Resources[/code] folder on macOS (see
 ## [TentacleCoreLicenseExport]).
 ##
+## A web export never carries the GDExtension, which a browser can't load. By the same
+## rule it carries the core built for web pages instead, with its license files, in a
+## [code]TentacleCore/[/code] folder beside its page (see [TentacleCoreWebExport]).
+##
 ## The addon's editor plugin adds it while the addon is enabled, so there is nothing to
 ## set up.
 
@@ -20,6 +24,7 @@ extends EditorExportPlugin
 # class list.
 const LicenseExport := preload("res://addons/tentacle/runtime/tentacle_core_license_export.gd")
 const ExportFilter := preload("res://addons/tentacle/runtime/tentacle_core_export_filter.gd")
+const WebExport := preload("res://addons/tentacle/runtime/tentacle_core_web_export.gd")
 const ProjectSettingKeys := preload("res://addons/tentacle/runtime/tentacle_project_settings.gd")
 
 # An export hands each file to its plugins in the order of their names, by code point,
@@ -31,6 +36,7 @@ const NAME: String = "Embedded Tentacle"
 
 var _filter: ExportFilter = ExportFilter.new()
 var _licenses: LicenseExport = LicenseExport.new()
+var _web: WebExport = WebExport.new()
 
 
 func _get_name() -> String:
@@ -42,10 +48,12 @@ func _export_begin(features: PackedStringArray, _is_debug: bool, path: String, _
 		int(ProjectSettings.get_setting(ProjectSettingKeys.BUILD_MODE, 0)),
 		bool(ProjectSettings.get_setting(ProjectSettingKeys.INCLUDE_CORE_IN_PAIRED_BUILDS, false)),
 	)
+	var web := features.has("web")
 	# The editor keeps the list in the project's data folder, whose editor/ folder this is.
 	var data_folder := EditorInterface.get_editor_paths().get_project_settings_dir().get_base_dir()
-	_filter.begin(ships, data_folder.path_join("extension_list.cfg"))
+	_filter.begin(ships and not web, data_folder.path_join("extension_list.cfg"))
 	_licenses.begin(features, path)
+	_web.begin(features, path, ships)
 
 
 func _export_file(path: String, _type: String, _features: PackedStringArray) -> void:
@@ -58,4 +66,5 @@ func _export_file(path: String, _type: String, _features: PackedStringArray) -> 
 
 func _export_end() -> void:
 	_licenses.end()
+	_web.end()
 	_filter.end()
