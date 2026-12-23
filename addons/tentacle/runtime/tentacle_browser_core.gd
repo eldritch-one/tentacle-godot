@@ -270,6 +270,7 @@ func stop() -> void:
 
 ## What Embedded mode reports when the core could not load or start in this page, for
 ## [param problem], the page's own words.
+@warning_ignore("shadowed_variable") # Hides problem(), which this never calls.
 static func load_problem(problem: String) -> String:
 	return (
 		"Tentacle's core could not start in this page: %s. A web export carries it in "
@@ -282,6 +283,7 @@ static func load_problem(problem: String) -> String:
 
 
 # Reports problem once, however many connections it closes.
+@warning_ignore("shadowed_variable") # Hides problem(), which this never calls.
 static func _report(problem: String) -> void:
 	if problem.is_empty() or problem == _reported:
 		return

@@ -79,7 +79,7 @@ func _fetch(procedure: String, parse: Callable, on_complete: Callable) -> void:
 				TentacleLog.info("could not fetch %s: %s" % [procedure, error])
 				on_complete.call(null)
 				return
-			var parsed := TclJson.parse_text(body)
+			var parsed: Variant = TclJson.parse_text(body)
 			if not TclJson.is_object(parsed):
 				on_complete.call(null)
 				return

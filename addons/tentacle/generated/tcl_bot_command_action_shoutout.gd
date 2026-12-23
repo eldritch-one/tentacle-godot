@@ -16,7 +16,6 @@ extends TclBotCommandAction
 static func parse(json: Variant) -> TclBotCommandAction_Shoutout:
 	if not TclJson.is_object(json):
 		return null
-	var object := TclJson.as_dictionary(json)
 
 	var out := TclBotCommandAction_Shoutout.new()
 	return out

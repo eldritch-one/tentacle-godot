@@ -36,6 +36,7 @@ static func parse(json: Variant) -> TclTwitchApiAddBlockedTermInput:
 
 
 ## Parses [TclTwitchApiAddBlockedTermInput] from JSON text. Null when the text is not valid JSON.
+@warning_ignore("shadowed_variable")
 static func parse_json(text: String) -> TclTwitchApiAddBlockedTermInput:
 	return parse(TclJson.parse_text(text))
 

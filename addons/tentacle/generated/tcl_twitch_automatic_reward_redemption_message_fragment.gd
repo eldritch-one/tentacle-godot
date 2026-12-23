@@ -37,6 +37,7 @@ static func parse(json: Variant) -> TclTwitchAutomaticRewardRedemptionMessageFra
 
 
 ## Parses [TclTwitchAutomaticRewardRedemptionMessageFragment] from JSON text. Null when the text is not valid JSON.
+@warning_ignore("shadowed_variable")
 static func parse_json(text: String) -> TclTwitchAutomaticRewardRedemptionMessageFragment:
 	return parse(TclJson.parse_text(text))
 

@@ -69,6 +69,7 @@ static func parse(json: Variant) -> TclStreamEvent_Anywhere_ChatMessage:
 
 
 ## Parses [TclStreamEvent_Anywhere_ChatMessage] from JSON text. Null when the text is not valid JSON.
+@warning_ignore("shadowed_variable")
 static func parse_json(text: String) -> TclStreamEvent_Anywhere_ChatMessage:
 	return parse(TclJson.parse_text(text))
 

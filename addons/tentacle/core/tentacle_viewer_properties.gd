@@ -516,7 +516,7 @@ func fetch_viewers_by_definition(
 				if on_complete.is_valid():
 					on_complete.call(out)
 				return
-			var parsed := TclJson.parse_text(body)
+			var parsed: Variant = TclJson.parse_text(body)
 			if TclJson.is_object(parsed):
 				var data := TclJson.read_object(
 					TclJson.read_object(TclJson.as_dictionary(parsed), "result"), "data"
@@ -551,7 +551,7 @@ func notify_value_changed(
 
 ## Replaces the registry from a tRPC response body.
 func _apply_registry_body(body: String) -> bool:
-	var parsed := TclJson.parse_text(body)
+	var parsed: Variant = TclJson.parse_text(body)
 	if not TclJson.is_object(parsed):
 		return false
 	var data := TclJson.read_object(

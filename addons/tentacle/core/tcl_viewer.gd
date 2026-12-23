@@ -264,6 +264,7 @@ var _entries: Dictionary[String, TentacleViewerPropertyEntry] = {}
 
 
 ## Points this viewer at the registry it resolves names through.
+@warning_ignore("shadowed_variable") # Hides properties(), which this never calls.
 func bind_registry(properties: Tentacle_ViewerProperties) -> void:
 	_properties_ref = weakref(properties) if properties != null else null
 

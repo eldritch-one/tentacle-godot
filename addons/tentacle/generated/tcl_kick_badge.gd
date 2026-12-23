@@ -41,6 +41,7 @@ static func parse(json: Variant) -> TclKickBadge:
 
 
 ## Parses [TclKickBadge] from JSON text. Null when the text is not valid JSON.
+@warning_ignore("shadowed_variable")
 static func parse_json(text: String) -> TclKickBadge:
 	return parse(TclJson.parse_text(text))
 

@@ -84,11 +84,13 @@ var _retry_at: float = 0.0
 var _handshake_deadline: float = 0.0
 
 
+@warning_ignore("shadowed_variable") # Hides socket(), which this never calls.
 func _init(socket: TentacleSocket = null) -> void:
 	set_socket(socket)
 
 
 ## Installs the transport. Called once by whoever builds the session.
+@warning_ignore("shadowed_variable") # Hides socket(), which this never calls.
 func set_socket(socket: TentacleSocket) -> void:
 	if _socket != null:
 		_socket.opened.disconnect(_on_socket_opened)

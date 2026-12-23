@@ -12,27 +12,35 @@ extends Node
 ## [code]Tentacle[/code] autoload's twitch surface emits it, so a scene can connect
 ## them from the editor's Node dock.
 
+# Each signal is emitted by its name (TentacleSignalForwarder), which GDScript's
+# unused_signal warning can't see.
+
 ## Twitch ad break begin event.
 ## Permission required: "Ad breaks"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelAdBreakBegin]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelAdBreakBegin(event: TclStreamEvent_Twitch_AdBreakBegin, viewer: TclViewer)
 
 ## Twitch ban event.
 ## Permission required: "Bans and timeouts"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelBan]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelBan(event: TclStreamEvent_Twitch_Ban, viewer: TclViewer)
 
 ## Twitch bits use event (a cheer, a Power-up, or a custom Power-up).
 ## Permission required: "Bits"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelBitsUse]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelBitsUse(event: TclStreamEvent_Twitch_BitsUse, viewer: TclViewer)
 
 ## Twitch chat clear event (entire chat cleared).
 ## Relays [signal TclTwitchPlatformEvents.OnChannelChatClear]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnChannelChatClear(event: TclStreamEvent_Twitch_ChatClear)
 
 ## Twitch chat clear user messages event (one user's messages cleared).
 ## Relays [signal TclTwitchPlatformEvents.OnChannelChatClearUserMessages]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelChatClearUserMessages(event: TclStreamEvent_Twitch_ChatClearUserMessages, viewer: TclViewer)
 
 ## Twitch chat message event (EventSub channel.chat.message).
@@ -41,194 +49,234 @@ signal OnChannelChatClearUserMessages(event: TclStreamEvent_Twitch_ChatClearUser
 ## user_info object, emote_offsets) are not represented here because
 ## EventSub does not expose them.
 ## Relays [signal TclTwitchPlatformEvents.OnChannelChatMessage]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelChatMessage(event: TclStreamEvent_Twitch_ChatMessage, viewer: TclViewer)
 
 ## Twitch chat message delete event.
 ## Relays [signal TclTwitchPlatformEvents.OnChannelChatMessageDelete]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelChatMessageDelete(event: TclStreamEvent_Twitch_ChatMessageDelete, viewer: TclViewer)
 
 ## Twitch chat settings update event.
 ## Relays [signal TclTwitchPlatformEvents.OnChannelChatSettingsUpdate]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnChannelChatSettingsUpdate(event: TclStreamEvent_Twitch_ChatSettingsUpdate)
 
 ## Twitch cheer event.
 ## Permission required: "Bits"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelCheer]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelCheer(event: TclStreamEvent_Twitch_Cheer, viewer: TclViewer)
 
 ## Twitch custom Power-up redemption event (a viewer redeemed one of the channel's custom Power-ups).
 ## Permission required: "Bits"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelCustomPowerUpRedemptionAdd]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelCustomPowerUpRedemptionAdd(event: TclStreamEvent_Twitch_CustomPowerUpRedemptionAdd, viewer: TclViewer)
 
 ## Twitch follow event.
 ## Permission required: "Follows"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelFollow]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelFollow(event: TclStreamEvent_Twitch_Follow, viewer: TclViewer)
 
 ## Twitch moderator add event.
 ## Permission required: "Moderators"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelModeratorAdd]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelModeratorAdd(event: TclStreamEvent_Twitch_ModeratorAdd, viewer: TclViewer)
 
 ## Twitch moderator remove event.
 ## Permission required: "Moderators"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelModeratorRemove]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelModeratorRemove(event: TclStreamEvent_Twitch_ModeratorRemove, viewer: TclViewer)
 
 ## Twitch automatic channel point reward redemption event.
 ## Permissions required: "Channel Points redemptions" or "Channel Points rewards"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelPointsAutomaticRewardRedemptionAdd]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelPointsAutomaticRewardRedemptionAdd(event: TclStreamEvent_Twitch_AutomaticRewardRedemptionAdd, viewer: TclViewer)
 
 ## Twitch custom channel point reward add event.
 ## Permissions required: "Channel Points redemptions" or "Channel Points rewards"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelPointsCustomRewardAdd]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnChannelPointsCustomRewardAdd(event: TclStreamEvent_Twitch_RewardAdd)
 
 ## Twitch channel point redemption event.
 ## Permissions required: "Channel Points redemptions" or "Channel Points rewards"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelPointsCustomRewardRedemptionAdd]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelPointsCustomRewardRedemptionAdd(event: TclStreamEvent_Twitch_RedemptionAdd, viewer: TclViewer)
 
 ## Twitch channel point redemption update event (fired when status changes to fulfilled or canceled).
 ## Permissions required: "Channel Points redemptions" or "Channel Points rewards"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelPointsCustomRewardRedemptionUpdate]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelPointsCustomRewardRedemptionUpdate(event: TclStreamEvent_Twitch_RedemptionUpdate, viewer: TclViewer)
 
 ## Twitch custom channel point reward remove event.
 ## Permissions required: "Channel Points redemptions" or "Channel Points rewards"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelPointsCustomRewardRemove]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnChannelPointsCustomRewardRemove(event: TclStreamEvent_Twitch_RewardRemove)
 
 ## Twitch custom channel point reward update event.
 ## Permissions required: "Channel Points redemptions" or "Channel Points rewards"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelPointsCustomRewardUpdate]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnChannelPointsCustomRewardUpdate(event: TclStreamEvent_Twitch_RewardUpdate)
 
 ## Twitch poll begin event.
 ## Permissions required: "Polls" or "Run polls"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelPollBegin]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnChannelPollBegin(event: TclStreamEvent_Twitch_PollBegin)
 
 ## Twitch poll end event.
 ## Permissions required: "Polls" or "Run polls"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelPollEnd]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnChannelPollEnd(event: TclStreamEvent_Twitch_PollEnd)
 
 ## Twitch poll progress event.
 ## Permissions required: "Polls" or "Run polls"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelPollProgress]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnChannelPollProgress(event: TclStreamEvent_Twitch_PollProgress)
 
 ## Twitch prediction begin event.
 ## Permissions required: "Predictions" or "Run predictions"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelPredictionBegin]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnChannelPredictionBegin(event: TclStreamEvent_Twitch_PredictionBegin)
 
 ## Twitch prediction end event.
 ## Permissions required: "Predictions" or "Run predictions"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelPredictionEnd]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnChannelPredictionEnd(event: TclStreamEvent_Twitch_PredictionEnd)
 
 ## Twitch prediction lock event.
 ## Permissions required: "Predictions" or "Run predictions"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelPredictionLock]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnChannelPredictionLock(event: TclStreamEvent_Twitch_PredictionLock)
 
 ## Twitch prediction progress event.
 ## Permissions required: "Predictions" or "Run predictions"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelPredictionProgress]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnChannelPredictionProgress(event: TclStreamEvent_Twitch_PredictionProgress)
 
 ## Twitch raid event.
 ## Relays [signal TclTwitchPlatformEvents.OnChannelRaid]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelRaid(event: TclStreamEvent_Twitch_Raid, viewer: TclViewer)
 
 ## Twitch shared chat begin event.
 ## Relays [signal TclTwitchPlatformEvents.OnChannelSharedChatSessionBegin]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnChannelSharedChatSessionBegin(event: TclStreamEvent_Twitch_SharedChatBegin)
 
 ## Twitch shared chat end event.
 ## Relays [signal TclTwitchPlatformEvents.OnChannelSharedChatSessionEnd]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnChannelSharedChatSessionEnd(event: TclStreamEvent_Twitch_SharedChatEnd)
 
 ## Twitch shared chat update event.
 ## Relays [signal TclTwitchPlatformEvents.OnChannelSharedChatSessionUpdate]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnChannelSharedChatSessionUpdate(event: TclStreamEvent_Twitch_SharedChatUpdate)
 
 ## Twitch subscription event.
 ## Permission required: "Subscriptions"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelSubscribe]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelSubscribe(event: TclStreamEvent_Twitch_Subscription, viewer: TclViewer)
 
 ## Twitch subscription end event.
 ## Permission required: "Subscriptions"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelSubscriptionEnd]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelSubscriptionEnd(event: TclStreamEvent_Twitch_SubscriptionEnd, viewer: TclViewer)
 
 ## Twitch gift subscription event.
 ## Permission required: "Subscriptions"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelSubscriptionGift]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelSubscriptionGift(event: TclStreamEvent_Twitch_SubscriptionGift, viewer: TclViewer)
 
 ## Twitch subscription message event.
 ## Permission required: "Subscriptions"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelSubscriptionMessage]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelSubscriptionMessage(event: TclStreamEvent_Twitch_SubscriptionMessage, viewer: TclViewer)
 
 ## Twitch suspicious user message event.
 ## Permissions required: "Suspicious users" or "Mark suspicious users"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelSuspiciousUserMessage]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelSuspiciousUserMessage(event: TclStreamEvent_Twitch_SuspiciousUserMessage, viewer: TclViewer)
 
 ## Twitch suspicious user update event.
 ## Permissions required: "Suspicious users" or "Mark suspicious users"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelSuspiciousUserUpdate]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelSuspiciousUserUpdate(event: TclStreamEvent_Twitch_SuspiciousUserUpdate, viewer: TclViewer)
 
 ## Twitch unban event.
 ## Permission required: "Bans and timeouts"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelUnban]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelUnban(event: TclStreamEvent_Twitch_Unban, viewer: TclViewer)
 
 ## Twitch unban request create event.
 ## Permissions required: "Unban requests" or "Resolve unban requests"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelUnbanRequestCreate]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelUnbanRequestCreate(event: TclStreamEvent_Twitch_UnbanRequestCreate, viewer: TclViewer)
 
 ## Twitch unban request resolve event.
 ## Permissions required: "Unban requests" or "Resolve unban requests"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelUnbanRequestResolve]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelUnbanRequestResolve(event: TclStreamEvent_Twitch_UnbanRequestResolve, viewer: TclViewer)
 
 ## Twitch channel update event (stream title / category / language changed).
 ## Relays [signal TclTwitchPlatformEvents.OnChannelUpdate]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnChannelUpdate(event: TclStreamEvent_Twitch_ChannelUpdate)
 
 ## Twitch VIP add event.
 ## Permissions required: "VIPs" or "Manage VIPs"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelVipAdd]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelVipAdd(event: TclStreamEvent_Twitch_VipAdd, viewer: TclViewer)
 
 ## Twitch VIP remove event.
 ## Permissions required: "VIPs" or "Manage VIPs"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelVipRemove]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelVipRemove(event: TclStreamEvent_Twitch_VipRemove, viewer: TclViewer)
 
 ## Twitch warning acknowledge event.
 ## Permissions required: "Warnings" or "Moderate chat"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelWarningAcknowledgement]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelWarningAcknowledgement(event: TclStreamEvent_Twitch_WarningAcknowledge, viewer: TclViewer)
 
 ## Twitch warning send event.
 ## Permissions required: "Warnings" or "Moderate chat"
 ## Relays [signal TclTwitchPlatformEvents.OnChannelWarningSend]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelWarningSend(event: TclStreamEvent_Twitch_WarningSend, viewer: TclViewer)
 
 ## Twitch charity campaign progress event.
 ## Permission required: "Charity"
 ## Relays [signal TclTwitchPlatformEvents.OnCharityCampaignProgress]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnCharityCampaignProgress(event: TclStreamEvent_Twitch_CharityCampaignProgress)
 
 ## Twitch charity campaign start event.
@@ -236,81 +284,98 @@ signal OnCharityCampaignProgress(event: TclStreamEvent_Twitch_CharityCampaignPro
 ## [code]broadcaster_name[/code] (no [code]_user_[/code] infix), unlike every other channel event.
 ## Permission required: "Charity"
 ## Relays [signal TclTwitchPlatformEvents.OnCharityCampaignStart]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnCharityCampaignStart(event: TclStreamEvent_Twitch_CharityCampaignStart)
 
 ## Twitch charity campaign stop event.
 ## Permission required: "Charity"
 ## Relays [signal TclTwitchPlatformEvents.OnCharityCampaignStop]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnCharityCampaignStop(event: TclStreamEvent_Twitch_CharityCampaignStop)
 
 ## Twitch charity donation event.
 ## Permission required: "Charity"
 ## Relays [signal TclTwitchPlatformEvents.OnCharityDonation]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnCharityDonation(event: TclStreamEvent_Twitch_CharityDonation, viewer: TclViewer)
 
 ## Twitch creator goal begin event.
 ## Permission required: "Goals"
 ## Relays [signal TclTwitchPlatformEvents.OnGoalBegin]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnGoalBegin(event: TclStreamEvent_Twitch_GoalBegin)
 
 ## Twitch creator goal end event.
 ## Permission required: "Goals"
 ## Relays [signal TclTwitchPlatformEvents.OnGoalEnd]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnGoalEnd(event: TclStreamEvent_Twitch_GoalEnd)
 
 ## Twitch creator goal progress event.
 ## Permission required: "Goals"
 ## Relays [signal TclTwitchPlatformEvents.OnGoalProgress]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnGoalProgress(event: TclStreamEvent_Twitch_GoalProgress)
 
 ## Twitch Hype Train begin event.
 ## Permission required: "Hype Train"
 ## Relays [signal TclTwitchPlatformEvents.OnHypeTrainBegin]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnHypeTrainBegin(event: TclStreamEvent_Twitch_HypeTrainBegin)
 
 ## Twitch Hype Train end event.
 ## Permission required: "Hype Train"
 ## Relays [signal TclTwitchPlatformEvents.OnHypeTrainEnd]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnHypeTrainEnd(event: TclStreamEvent_Twitch_HypeTrainEnd)
 
 ## Twitch Hype Train progress event.
 ## Permission required: "Hype Train"
 ## Relays [signal TclTwitchPlatformEvents.OnHypeTrainProgress]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnHypeTrainProgress(event: TclStreamEvent_Twitch_HypeTrainProgress)
 
 ## Twitch shield mode begin event.
 ## Permissions required: "Shield Mode" or "Switch Shield Mode"
 ## Relays [signal TclTwitchPlatformEvents.OnShieldModeBegin]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnShieldModeBegin(event: TclStreamEvent_Twitch_ShieldModeBegin)
 
 ## Twitch shield mode end event.
 ## Permissions required: "Shield Mode" or "Switch Shield Mode"
 ## Relays [signal TclTwitchPlatformEvents.OnShieldModeEnd]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnShieldModeEnd(event: TclStreamEvent_Twitch_ShieldModeEnd)
 
 ## Twitch shoutout create event (this channel shouted out another).
 ## Permissions required: "Shoutouts" or "Send shoutouts"
 ## Relays [signal TclTwitchPlatformEvents.OnShoutoutCreate]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnShoutoutCreate(event: TclStreamEvent_Twitch_ShoutoutCreate)
 
 ## Twitch shoutout receive event.
 ## Permissions required: "Shoutouts" or "Send shoutouts"
 ## Relays [signal TclTwitchPlatformEvents.OnShoutoutReceived]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnShoutoutReceived(event: TclStreamEvent_Twitch_ShoutoutReceive)
 
 ## Twitch stream offline event.
 ## Relays [signal TclTwitchPlatformEvents.OnStreamOffline]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnStreamOffline(event: TclStreamEvent_Twitch_StreamOffline)
 
 ## Twitch stream online event.
 ## Relays [signal TclTwitchPlatformEvents.OnStreamOnline]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnStreamOnline(event: TclStreamEvent_Twitch_StreamOnline)
 
 ## Twitch user update event.
 ## Relays [signal TclTwitchPlatformEvents.OnUserUpdate]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnUserUpdate(event: TclStreamEvent_Twitch_UserUpdate)
 
 ## Twitch whisper message event.
 ## Permissions required: "Whispers" or "Send whispers"
 ## Relays [signal TclTwitchPlatformEvents.OnWhisperReceived]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnWhisperReceived(event: TclStreamEvent_Twitch_WhisperMessage, viewer: TclViewer)

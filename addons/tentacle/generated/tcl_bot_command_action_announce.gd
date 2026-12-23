@@ -50,5 +50,5 @@ func to_dictionary() -> Dictionary:
 	out["type"] = "announce"
 	out["message"] = message
 	if color != null:
-		out["color"] = (null if color == null else TclBotAnnouncementColor.to_wire(color))
+		out["color"] = TclBotAnnouncementColor.to_wire(color)
 	return out

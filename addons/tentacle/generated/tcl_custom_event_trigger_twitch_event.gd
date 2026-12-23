@@ -56,5 +56,5 @@ func to_dictionary() -> Dictionary:
 	if platform != null:
 		out["platform"] = platform
 	if event != null:
-		out["event"] = (null if event == null else TclStreamEventType_Twitch.to_wire(event))
+		out["event"] = TclStreamEventType_Twitch.to_wire(event)
 	return out

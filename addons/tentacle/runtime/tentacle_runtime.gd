@@ -77,20 +77,26 @@ var _in_web_export: bool = OS.has_feature("web")
 var _reported_paired_on_web: bool = false
 
 # --- Stream signals, raised from the client as they fire. ---------------------
+#
+# TentacleSignalForwarder emits each by its name, which GDScript's unused_signal warning
+# can't see.
 
 ## Every stream event, whatever its kind or platform, including kinds and platforms this
 ## version has no signal for yet. Fires first, before any other signal for the same
 ## event. Cast [param event] with [code]as[/code] to the event class you want; its class
 ## says which platform it came from.
+@warning_ignore("unused_signal")
 signal OnStreamEvent(event: TclStreamEventBase, viewer: TclViewer)
 
 ## A viewer joined chat. Only Twitch reports joins: Tentacle checks who is in the
 ## Twitch chat every 30 seconds, so a join arrives up to 30 seconds after it happens,
 ## and viewers already in chat when Tentacle connects to Twitch raise none.
 ## Permission required on Twitch: "Who's in chat"
+@warning_ignore("unused_signal")
 signal OnChatJoin(viewer: TclViewer)
 
 ## A chat message that is **not** a command, on any platform.
+@warning_ignore("unused_signal")
 signal OnChatMessage(chat_message: TclStreamEvent_Anywhere_ChatMessage, viewer: TclViewer)
 
 ## A chat message the app classified as a command, on any platform.
@@ -99,47 +105,58 @@ signal OnChatMessage(chat_message: TclStreamEvent_Anywhere_ChatMessage, viewer: 
 ## without filtering the other back out. A message can raise neither: one that fires a
 ## custom event set to suppress its stream event arrives as that custom event alone, and
 ## no chat signal is raised for it.
+@warning_ignore("unused_signal")
 signal OnChatCommand(chat_message: TclStreamEvent_Anywhere_ChatMessage, viewer: TclViewer)
 
 ## A chat message carrying emojis, raised **in addition to** [signal OnChatMessage] or
 ## [signal OnChatCommand].
+@warning_ignore("unused_signal")
 signal OnChatMessageWithEmojis(chat_message: TclStreamEvent_Anywhere_ChatMessage, viewer: TclViewer)
 
 ## A chat message carrying emotes, raised **in addition to** [signal OnChatMessage] or
 ## [signal OnChatCommand].
+@warning_ignore("unused_signal")
 signal OnChatMessageWithEmotes(chat_message: TclStreamEvent_Anywhere_ChatMessage, viewer: TclViewer)
 
 ## A viewer was banned or timed out, on any platform.
 ## Permission required on Twitch: "Bans and timeouts"
+@warning_ignore("unused_signal")
 signal OnBan(event: TclStreamEvent_Anywhere_Ban, viewer: TclViewer)
 
 ## The channel's title, category, or similar changed, on Twitch or Kick.
 ##
 ## Carries **no viewer**: it describes the channel, not a person.
+@warning_ignore("unused_signal")
 signal OnChannelUpdate(event: TclStreamEvent_Anywhere_ChannelUpdate)
 
 ## A donation, on any platform: a Twitch cheer, or a YouTube Super Chat or Super Sticker.
 ## Permission required on Twitch: "Bits"
+@warning_ignore("unused_signal")
 signal OnDonation(event: TclStreamEvent_Anywhere_Donation, viewer: TclViewer)
 
 ## A new follower, on Twitch or Kick.
 ## Permission required on Twitch: "Follows"
+@warning_ignore("unused_signal")
 signal OnFollow(event: TclStreamEvent_Anywhere_Follow, viewer: TclViewer)
 
 ## A channel-points or reward redemption, on Twitch or Kick.
 ## Permissions required on Twitch: "Channel Points redemptions" or "Channel Points rewards"
+@warning_ignore("unused_signal")
 signal OnRedemption(event: TclStreamEvent_Anywhere_Redemption, viewer: TclViewer)
 
 ## A new subscription, or a new member on YouTube, on any platform.
 ## Permission required on Twitch: "Subscriptions"
+@warning_ignore("unused_signal")
 signal OnSubscription(event: TclStreamEvent_Anywhere_Subscription, viewer: TclViewer)
 
 ## A gifted subscription, or gifted memberships on YouTube, on any platform.
 ## Permission required on Twitch: "Subscriptions"
+@warning_ignore("unused_signal")
 signal OnSubscriptionGift(event: TclStreamEvent_Anywhere_SubscriptionGift, viewer: TclViewer)
 
 ## A renewed subscription, or a membership milestone on YouTube, on any platform.
 ## Permission required on Twitch: "Subscriptions"
+@warning_ignore("unused_signal")
 signal OnSubscriptionRenewal(event: TclStreamEvent_Anywhere_SubscriptionRenewal, viewer: TclViewer)
 
 # The surfaces, plus connection state, are reached through these.
@@ -512,6 +529,7 @@ signal OnSessionOpened(session_id: String)
 ## the new [member data_status]. Raised only when it differs from the one before, so a
 ## reconnect that changes nothing raises nothing. It's raised before
 ## [signal OnConnectionStatusChanged] says the session is connected.
+@warning_ignore("unused_signal")
 signal OnDataStatusChanged(data_status: TclDataStatus)
 
 ## The running instance, for code that cannot reach the autoload by name.

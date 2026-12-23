@@ -83,7 +83,7 @@ func to_dictionary() -> Dictionary:
 		out["account"] = TclJson.class_to_dictionary(account)
 	out["needsReconnect"] = needs_reconnect
 	if reconnect_reason != null:
-		out["reconnectReason"] = (null if reconnect_reason == null else TclPlatformConnectionReconnectReason.to_wire(reconnect_reason))
+		out["reconnectReason"] = TclPlatformConnectionReconnectReason.to_wire(reconnect_reason)
 	out["missingPermissions"] = missing_permissions
 	if permissions != null:
 		out["permissions"] = TclJson.class_to_dictionary(permissions)

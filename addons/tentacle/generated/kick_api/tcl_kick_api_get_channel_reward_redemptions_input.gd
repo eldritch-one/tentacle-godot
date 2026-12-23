@@ -64,7 +64,7 @@ func to_dictionary() -> Dictionary:
 	if reward_id != null:
 		out["reward_id"] = reward_id
 	if status != null:
-		out["status"] = (null if status == null else TclKickApiRedemptionStatus.to_wire(status))
+		out["status"] = TclKickApiRedemptionStatus.to_wire(status)
 	if id != null:
 		out["id"] = id
 	if cursor != null:

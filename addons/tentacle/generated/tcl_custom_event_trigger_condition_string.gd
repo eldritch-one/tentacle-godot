@@ -51,7 +51,7 @@ func to_dictionary() -> Dictionary:
 	if property != null:
 		out["property"] = property
 	if op != null:
-		out["op"] = (null if op == null else TclCustomEventTriggerOp_String.to_wire(op))
+		out["op"] = TclCustomEventTriggerOp_String.to_wire(op)
 	if value != null:
 		out["value"] = value
 	return out

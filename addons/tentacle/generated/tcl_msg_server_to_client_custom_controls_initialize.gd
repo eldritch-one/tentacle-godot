@@ -16,7 +16,6 @@ extends TclMsg_ServerToClient
 static func parse(json: Variant) -> TclMsg_ServerToClient_CustomControlsInitialize:
 	if not TclJson.is_object(json):
 		return null
-	var object := TclJson.as_dictionary(json)
 
 	var out := TclMsg_ServerToClient_CustomControlsInitialize.new()
 	return out

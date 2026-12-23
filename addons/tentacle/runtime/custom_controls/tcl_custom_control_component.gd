@@ -162,7 +162,9 @@ func _send_state() -> void:
 		return
 	handle.control.label = label
 	handle.control.sort_index = sort_index
-	handle.control.group = null if group.is_empty() else group
+	handle.control.group = null
+	if not group.is_empty():
+		handle.control.group = group
 	_write_value(handle.control)
 	handle.push_state()
 
@@ -196,7 +198,9 @@ func _register() -> void:
 	control.sort_index = sort_index
 	# An absent group means "ungrouped"; an empty string would be a group whose name
 	# is blank.
-	control.group = null if group.is_empty() else group
+	control.group = null
+	if not group.is_empty():
+		control.group = group
 	_write_value(control)
 
 	handle = _registry.register_custom_control(control)

@@ -27,6 +27,7 @@ static func parse(json: Variant) -> TclStreamEvent_Twitch_WhisperMessage_Whisper
 
 
 ## Parses [TclStreamEvent_Twitch_WhisperMessage_Whisper] from JSON text. Null when the text is not valid JSON.
+@warning_ignore("shadowed_variable")
 static func parse_json(text: String) -> TclStreamEvent_Twitch_WhisperMessage_Whisper:
 	return parse(TclJson.parse_text(text))
 

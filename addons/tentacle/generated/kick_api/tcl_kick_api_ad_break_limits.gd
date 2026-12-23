@@ -11,6 +11,7 @@ extends RefCounted
 ## The most ad breaks in one period.
 ##
 ## JSON key [code]max[/code]. Optional on the wire. Either [code]null[/code] or a int32; GDScript has no nullable form for that type.
+@warning_ignore("shadowed_global_identifier")
 var max: Variant = null
 
 ## The period's length, in seconds.

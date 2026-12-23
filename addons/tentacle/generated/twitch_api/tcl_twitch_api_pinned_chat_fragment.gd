@@ -53,6 +53,7 @@ static func parse(json: Variant) -> TclTwitchApiPinnedChatFragment:
 
 
 ## Parses [TclTwitchApiPinnedChatFragment] from JSON text. Null when the text is not valid JSON.
+@warning_ignore("shadowed_variable")
 static func parse_json(text: String) -> TclTwitchApiPinnedChatFragment:
 	return parse(TclJson.parse_text(text))
 

@@ -12,42 +12,55 @@ extends Node
 ## [code]Tentacle[/code] autoload's kick surface emits it, so a scene can connect
 ## them from the editor's Node dock.
 
+# Each signal is emitted by its name (TentacleSignalForwarder), which GDScript's
+# unused_signal warning can't see.
+
 ## Kick channel followed event.
 ## Relays [signal TclKickPlatformEvents.OnChannelFollow]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelFollow(event: TclStreamEvent_Kick_ChannelFollowed, viewer: TclViewer)
 
 ## Kick channel reward redemption updated event.
 ## Relays [signal TclKickPlatformEvents.OnChannelRewardRedemptionUpdated]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelRewardRedemptionUpdated(event: TclStreamEvent_Kick_ChannelRewardRedemptionUpdated, viewer: TclViewer)
 
 ## Kick channel subscription new event.
 ## Relays [signal TclKickPlatformEvents.OnChannelSubscriptionCreated]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelSubscriptionCreated(event: TclStreamEvent_Kick_ChannelSubscriptionNew, viewer: TclViewer)
 
 ## Kick channel subscription gifts event.
 ## Relays [signal TclKickPlatformEvents.OnChannelSubscriptionGifts]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelSubscriptionGifts(event: TclStreamEvent_Kick_ChannelSubscriptionGifts, viewer: TclViewer)
 
 ## Kick channel subscription renewal event.
 ## Relays [signal TclKickPlatformEvents.OnChannelSubscriptionRenewal]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChannelSubscriptionRenewal(event: TclStreamEvent_Kick_ChannelSubscriptionRenewal, viewer: TclViewer)
 
 ## Kick chat message event (event form of chat message).
 ## Relays [signal TclKickPlatformEvents.OnChatMessage]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnChatMessage(event: TclStreamEvent_Kick_ChatMessage, viewer: TclViewer)
 
 ## Kick Kicks gifted event (a viewer sent the streamer Kicks, Kick's own currency).
 ## Relays [signal TclKickPlatformEvents.OnKicksGifted]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnKicksGifted(event: TclStreamEvent_Kick_KicksGifted, viewer: TclViewer)
 
 ## Kick livestream metadata updated event.
 ## Relays [signal TclKickPlatformEvents.OnLivestreamMetadataUpdated]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnLivestreamMetadataUpdated(event: TclStreamEvent_Kick_LivestreamMetadataUpdated)
 
 ## Kick livestream status updated event.
 ## Relays [signal TclKickPlatformEvents.OnLivestreamStatusUpdated]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnLivestreamStatusUpdated(event: TclStreamEvent_Kick_LivestreamStatusUpdated)
 
 ## Kick moderation banned event.
 ## Relays [signal TclKickPlatformEvents.OnModerationBanned]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnModerationBanned(event: TclStreamEvent_Kick_ModerationBanned, viewer: TclViewer)

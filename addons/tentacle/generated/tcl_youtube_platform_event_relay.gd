@@ -12,53 +12,68 @@ extends Node
 ## [code]Tentacle[/code] autoload's youtube surface emits it, so a scene can connect
 ## them from the editor's Node dock.
 
+# Each signal is emitted by its name (TentacleSignalForwarder), which GDScript's
+# unused_signal warning can't see.
+
 ## YouTube chat ended: the live stream's chat closed, and no more messages can be sent to it.
 ## Relays [signal TclYouTubePlatformEvents.OnChatEnded]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnChatEnded(event: TclStreamEvent_YouTube_ChatEnded)
 
 ## YouTube gifted membership received: a viewer received a membership someone gave.
 ## Relays [signal TclYouTubePlatformEvents.OnGiftMembershipReceived]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnGiftMembershipReceived(event: TclStreamEvent_YouTube_GiftMembershipReceived, viewer: TclViewer)
 
 ## YouTube membership milestone: a member celebrated how long they have been one.
 ## Relays [signal TclYouTubePlatformEvents.OnMemberMilestoneChat]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnMemberMilestoneChat(event: TclStreamEvent_YouTube_MemberMilestoneChat, viewer: TclViewer)
 
 ## YouTube gifted memberships: a viewer bought memberships for others.
 ## Relays [signal TclYouTubePlatformEvents.OnMembershipGifting]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnMembershipGifting(event: TclStreamEvent_YouTube_MembershipGifting, viewer: TclViewer)
 
 ## YouTube message removed: a moderator deleted a message from the chat.
 ## Relays [signal TclYouTubePlatformEvents.OnMessageDeleted]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnMessageDeleted(event: TclStreamEvent_YouTube_MessageDeleted)
 
 ## YouTube new member: a viewer became a member of the channel, or moved up a level.
 ## Relays [signal TclYouTubePlatformEvents.OnNewSponsor]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnNewSponsor(event: TclStreamEvent_YouTube_NewSponsor, viewer: TclViewer)
 
 ## YouTube members-only chat ended: everyone can send messages again.
 ## Relays [signal TclYouTubePlatformEvents.OnSponsorOnlyModeEnded]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnSponsorOnlyModeEnded(event: TclStreamEvent_YouTube_SponsorOnlyModeEnded)
 
 ## YouTube members-only chat started: only members can send messages now.
 ## Relays [signal TclYouTubePlatformEvents.OnSponsorOnlyModeStarted]. Carries no viewer; anyone the event names is on the event itself.
+@warning_ignore("unused_signal")
 signal OnSponsorOnlyModeStarted(event: TclStreamEvent_YouTube_SponsorOnlyModeStarted)
 
 ## YouTube Super Chat: a viewer paid to highlight a message. [code]$amount[/code] is what
 ## they paid in the currency's smallest unit (cents for US dollars, yen for yen).
 ## Relays [signal TclYouTubePlatformEvents.OnSuperChat]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnSuperChat(event: TclStreamEvent_YouTube_SuperChat, viewer: TclViewer)
 
 ## YouTube Super Sticker: a viewer paid to show a sticker. [code]$amount[/code] is what
 ## they paid in the currency's smallest unit, and [code]$message[/code] is empty.
 ## Relays [signal TclYouTubePlatformEvents.OnSuperSticker]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnSuperSticker(event: TclStreamEvent_YouTube_SuperSticker, viewer: TclViewer)
 
 ## YouTube chat message: a viewer's text message in the live stream's chat.
 ## Relays [signal TclYouTubePlatformEvents.OnTextMessage]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnTextMessage(event: TclStreamEvent_YouTube_TextMessage, viewer: TclViewer)
 
 ## YouTube ban: a moderator banned or timed out a viewer. [code]authorDetails[/code] is
 ## the moderator; YouTube gives no reason, so [code]$reason[/code] is empty.
 ## Relays [signal TclYouTubePlatformEvents.OnUserBanned]. Carries the viewer the event concerns.
+@warning_ignore("unused_signal")
 signal OnUserBanned(event: TclStreamEvent_YouTube_UserBanned, viewer: TclViewer)

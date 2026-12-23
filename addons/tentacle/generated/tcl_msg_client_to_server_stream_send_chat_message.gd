@@ -68,7 +68,7 @@ func to_dictionary() -> Dictionary:
 	var _payload: Dictionary = {}
 	_payload["message"] = message
 	if platform != null:
-		_payload["platform"] = (null if platform == null else TclStreamPlatform.to_wire(platform))
+		_payload["platform"] = TclStreamPlatform.to_wire(platform)
 	if is_bot != null:
 		_payload["isBot"] = is_bot
 	if viewer_id != null:

@@ -23,10 +23,12 @@ extends TclTwitchPlatformEventRelay
 # Tentacle_Twitch's generated base; the one signal of Tentacle_TwitchExtras is declared
 # here. test_event_relay.gd holds the whole set to those two surfaces', name for name and
 # type for type. That signal is deprecated with Tentacle_TwitchExtras (ELD-425) and goes
-# in 1.4.0 (ELD-426).
+# in 1.4.0 (ELD-426). TentacleSignalForwarder emits it by its name, which GDScript's
+# unused_signal warning can't see.
 
 ## An incoming raid was closed. Relays [signal Tentacle_TwitchExtras.OnIncomingRaidEnded].
 ## @deprecated: Removed in 1.4.0. Twitch sends no raid-over event: keep your own flag, set it in [signal TclTwitchPlatformEventRelay.OnChannelRaid] and clear it when your raid sequence ends.
+@warning_ignore("unused_signal")
 signal OnIncomingRaidEnded()
 
 var _forwarder: TentacleSignalForwarder = null

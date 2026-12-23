@@ -105,7 +105,7 @@ static func resolve(data_directory_override: String = "") -> TentacleEndpoints:
 	var text := file.get_as_text()
 	file.close()
 
-	var parsed := TclJson.parse_text(text)
+	var parsed: Variant = TclJson.parse_text(text)
 	if not TclJson.is_object(parsed):
 		# Truncated, which means it was read mid-write.
 		return out

@@ -12,9 +12,11 @@ extends TclCustomControl
 var value: float = 0.0
 
 ## JSON key [code]min[/code].
+@warning_ignore("shadowed_global_identifier")
 var min: float = 0.0
 
 ## JSON key [code]max[/code].
+@warning_ignore("shadowed_global_identifier")
 var max: float = 0.0
 
 ## JSON key [code]step[/code].

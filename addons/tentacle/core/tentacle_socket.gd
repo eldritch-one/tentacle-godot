@@ -21,13 +21,18 @@ extends RefCounted
 # @abstract would say "subclasses must override" in the language, but it arrived in
 # Godot 4.5 and this addon's floor is 4.4, so the base's methods push an error instead.
 
+# The subclasses emit these, which GDScript's unused_signal warning can't see from here.
+
 ## The socket completed its handshake and can carry frames.
+@warning_ignore("unused_signal")
 signal opened()
 
 ## The socket closed, with the peer's close code and reason.
+@warning_ignore("unused_signal")
 signal closed(code: int, reason: String)
 
 ## One decoded frame: its wire [param type] and its [code]data[/code] payload.
+@warning_ignore("unused_signal")
 signal message(type: String, data: Dictionary)
 
 
